@@ -125,4 +125,12 @@ test("candlestick samples must be ordered and have a valid high-low range", () =
   }
 });
 
+test("candlestick data requires an allowed source label", () => {
+  const { title, candles } = cardSpecs.candles.example;
+  for (const source of [undefined, "exchange"]) {
+    assert.equal(resolve1(`\`\`\`card:candles\n${JSON.stringify({ title, candles, source })}\n\`\`\``).type, "invalid-props");
+  }
+  assert.equal(resolve1(`\`\`\`card:candles\n${JSON.stringify({ title, candles, source: "user" })}\n\`\`\``).type, "ok");
+});
+
 console.log(`parser: ${passed} passed`);

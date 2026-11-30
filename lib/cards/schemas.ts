@@ -53,6 +53,7 @@ const candleSchema = z.object({
 
 export const candlesSchema = z.object({
   title: z.string().trim().min(1).max(80),
+  source: z.enum(["user", "illustrative"]),
   candles: z.array(candleSchema).min(2).max(40).refine(
     (candles) => candles.every((candle, index) => index === 0 || candle.date > candles[index - 1].date),
     { message: "Candle dates must be distinct and in ascending order" },
@@ -105,9 +106,10 @@ export const cardSpecs = {
   },
   candles: {
     schema: candlesSchema,
-    description: "An illustrative candlestick chart. Fields: title, candles (2 to 40 {date: ISO day, open, high, low, close} objects, oldest first). Use values the user supplies or sample values for an explicitly hypothetical example. For an actual historical price request, explain if data is unavailable. Never invent historical market figures or infer them from a current price.",
+    description: "An illustrative candlestick chart. Fields: title, source (\"user\" or \"illustrative\"), candles (2 to 40 {date: ISO day, open, high, low, close} objects, oldest first). Use source \"user\" only for values supplied by the user. Use source \"illustrative\" for sample values in an explicitly hypothetical example. For an actual historical price request, explain if data is unavailable. Never invent historical market figures or infer them from a current price.",
     example: {
       title: "Candlestick example",
+      source: "illustrative",
       candles: [
         { date: "2025-01-02", open: 100, high: 107, low: 98, close: 105 },
         { date: "2025-01-03", open: 105, high: 109, low: 101, close: 103 },
