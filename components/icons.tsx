@@ -68,12 +68,8 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
     ),
     "mic-off": (
       <>
-        <path d="m3 3 18 18" />
-        <path d="M9 9v2a3 3 0 0 0 5.12 2.12" />
-        <path d="M15 9.34V6a3 3 0 0 0-5.68-1.33" />
-        <path d="M5 11a7 7 0 0 0 11.45 5.39" />
-        <path d="M19 11a7 7 0 0 1-.27 1.94" />
-        <path d="M12 18v3M9 21h6" />
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M4 7l16 14" />
       </>
     ),
     microphone: (
