@@ -154,5 +154,5 @@ export function selectStage(messages: UIMessage[], busy: boolean, interruptedRep
       .join("\n");
   }
 
-  return { summary: summarize(summarySource), card, liveCard: undefined };
+  return { summary: card ? summarize(summarySource) : spokenText(summarySource), card, liveCard: undefined };
 }
