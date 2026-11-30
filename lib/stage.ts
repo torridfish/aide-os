@@ -10,9 +10,6 @@ export type StageTone = "idle" | "listening" | "waiting" | "speaking" | "error";
 export function getStageStatus(voice: VoiceState, busy: boolean, error?: Error, unavailable?: string) {
   const notice = error?.message ?? voice.notice;
   if (notice) return { tone: "error" as const, label: "Something went wrong", detail: notice };
-  if (unavailable) {
-    return { tone: "idle" as const, label: "Voice unavailable", detail: unavailable };
-  }
   if (voice.phase === "speaking") {
     return { tone: "speaking" as const, label: "Speaking", detail: "Reading the reply aloud…" };
   }
@@ -23,6 +20,9 @@ export function getStageStatus(voice: VoiceState, busy: boolean, error?: Error, 
     const detail = voice.phase === "listening" ? "Speak naturally. I’m listening."
       : voice.phase === "starting" ? "Starting the microphone…" : "Preparing to listen…";
     return { tone: "listening" as const, label: "Listening", detail };
+  }
+  if (unavailable) {
+    return { tone: "error" as const, label: "Voice unavailable", detail: unavailable };
   }
   return { tone: "idle" as const, label: "Ready", detail: "Tap the microphone or type to begin." };
 }

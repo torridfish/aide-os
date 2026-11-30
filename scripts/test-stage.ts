@@ -125,9 +125,12 @@ test("listening, waiting, speaking and errors have distinct stage states", () =>
   });
 });
 
-test("an unavailable voice browser is not an error state", () => {
-  assert.deepEqual(getStageStatus({ phase: "idle" }, false, undefined, "This browser does not support voice chat."), {
-    tone: "idle", label: "Voice unavailable", detail: "This browser does not support voice chat.",
+test("an unavailable voice browser is shown as an error state when idle", () => {
+  assert.deepEqual(getStageStatus({ phase: "idle" }, false, undefined, "Open this page over HTTPS to use the microphone."), {
+    tone: "error", label: "Voice unavailable", detail: "Open this page over HTTPS to use the microphone.",
+  });
+  assert.deepEqual(getStageStatus({ phase: "idle" }, true, undefined, "Open this page over HTTPS to use the microphone."), {
+    tone: "waiting", label: "Thinking", detail: "Waiting for a reply…",
   });
 });
 
