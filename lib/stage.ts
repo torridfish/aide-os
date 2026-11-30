@@ -1,9 +1,8 @@
 import type { UIMessage } from "ai";
 import { splitBlocks, type Segment } from "./aide-os/split-blocks.ts";
 import { calendarResult } from "./live/calendar.ts";
-import { formatTaipei, spokenCalendar } from "./live/calendar-speech.ts";
+import { formatTaipei } from "./live/calendar-speech.ts";
 import { priceResult } from "./live/price.ts";
-import { spokenPrice } from "./live/speech.ts";
 import { spokenText } from "./voice/spoken-text.ts";
 import type { VoiceState } from "./voice/loop.ts";
 
@@ -21,8 +20,10 @@ export function getStageStatus(
   if (voice.phase === "speaking") {
     return { tone: "speaking" as const, label: "朗讀中", detail: "正在朗讀回覆…" };
   }
-  if (voice.phase === "thinking" || (busy && pendingCard)) {
-    return { tone: "waiting" as const, label: "思考中", detail: "正在準備回覆…" };
+  if (voice.phase === "thinking" || busy) {
+    return pendingCard || voice.phase === "thinking"
+      ? { tone: "waiting" as const, label: "思考中", detail: "正在準備回覆…" }
+      : { tone: "waiting" as const, label: "回覆中", detail: "正在接收回覆…" };
   }
   if (voice.phase === "listening" || voice.phase === "starting" || voice.phase === "restarting") {
     const detail = voice.phase === "listening" ? "直接說就好，我在聽。"
@@ -69,19 +70,18 @@ function liveCardFrom(message: UIMessage): LiveStageCard | undefined {
  * The stage summary for live cards is display copy, not the spoken sentence:
  * repetition of the card ("每股", full dates) read as filler on a kiosk.
  */
-function displayPriceSummary(output: unknown): string | null {
+function displayPriceSummary(output: unknown): string {
   const parsed = priceResult.safeParse(output);
-  if (!parsed.success) return null;
-  if (!parsed.data.ok) return `查不到 ${parsed.data.symbol} 的成交價。`;
+  if (!parsed.success || !parsed.data.ok) return "";
   const quote = parsed.data;
   const price = `${quote.price.toLocaleString("zh-TW")} 元`;
   const when = quote.asOf ? `${formatTaipei(quote.asOf)} 更新` : "來源未提供成交時間";
   return `${quote.name} ${quote.symbol} 成交 ${price}，${when}。`;
 }
 
-function displayCalendarSummary(output: unknown): string | null {
+function displayCalendarSummary(output: unknown): string {
   const parsed = calendarResult.safeParse(output);
-  if (!parsed.success || !parsed.data.ok) return null;
+  if (!parsed.success || !parsed.data.ok) return "";
   const result = parsed.data;
   if (!result.events.length) return "這段期間沒有行程。";
   const first = result.events[0];
@@ -90,12 +90,9 @@ function displayCalendarSummary(output: unknown): string | null {
 
 function liveSummary(card: LiveStageCard): string {
   if (card.state === "output-available") {
-    const summary = card.type === "price"
-      ? displayPriceSummary(card.output)
-      : displayCalendarSummary(card.output);
-    return summary ?? (card.type === "price" ? "查到成交價了。" : "讀到行程了。");
+    return card.type === "price" ? displayPriceSummary(card.output) : displayCalendarSummary(card.output);
   }
-  if (card.state === "output-error") return "無法取得即時資料，請稍後再試。";
+  if (card.state === "output-error") return "";
   return card.type === "price" ? "正在查詢成交價…" : "正在讀取行事曆…";
 }
 
@@ -113,10 +110,10 @@ function summarize(text: string): string {
 /**
  * Select only public stage content from the latest assistant reply.
  * When that reply contains a live tool result, the stage shows that card and
- * its spoken summary. Otherwise it pairs a markdown card with the prose that
+ * its display summary. Otherwise it pairs a markdown card with the prose that
  * introduced it, so the stage never pairs a card with unrelated text.
  */
-export function selectStage(messages: UIMessage[], busy: boolean): StageContent {
+export function selectStage(messages: UIMessage[], busy: boolean, interruptedReplyId?: string): StageContent {
   let latestAssistant = -1;
   for (let i = messages.length - 1; i >= 0; i--) {
     if (messages[i].role === "assistant") {
@@ -124,13 +121,12 @@ export function selectStage(messages: UIMessage[], busy: boolean): StageContent 
       break;
     }
   }
-  if (latestAssistant === -1) return { summary: "", card: undefined, liveCard: undefined };
-
   const message = messages[latestAssistant];
-  const liveCard = liveCardFrom(message);
-  if (liveCard) {
-    return { summary: liveSummary(liveCard), card: undefined, liveCard };
+  if (!message || message.id === interruptedReplyId) {
+    return { summary: "", card: undefined, liveCard: undefined };
   }
+  const liveCard = liveCardFrom(message);
+  if (liveCard) return { summary: liveSummary(liveCard), card: undefined, liveCard };
 
   const text = assistantText(message);
   const segments = splitBlocks(text, { final: !isStreaming(messages, latestAssistant, busy) });

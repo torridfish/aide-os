@@ -20,13 +20,14 @@ export default function AssistantPage() {
   const [loop, setLoop] = useState<ReturnType<typeof createVoiceLoop> | null>(null);
   const [input, setInput] = useState("");
   const [panel, setPanel] = useState<PanelMode>(null);
+  const [interruptedReplyId, setInterruptedReplyId] = useState<string>();
   const bottomRef = useRef<HTMLDivElement>(null);
   // UIMessage carries no timestamp, so stamp each message once on first sight.
   const stamps = useRef(new Map<string, number>());
   const lastPrompt = useRef("");
   const busy = status === "submitted" || status === "streaming";
   const voiceActive = voice.phase !== "idle";
-  const stage = useMemo(() => selectStage(messages, busy), [messages, busy]);
+  const stage = useMemo(() => selectStage(messages, busy, interruptedReplyId), [messages, busy, interruptedReplyId]);
   const hasStageContent = Boolean(stage.card || stage.liveCard || stage.summary);
   const pendingCard = Boolean(
     (stage.card && stage.card.status === "streaming") ||
@@ -39,10 +40,13 @@ export default function AssistantPage() {
     return stamps.current.get(message.id)!;
   });
   const voiceUnavailable = Boolean(loop?.unavailable);
-  const showStatusDetail = stageStatus.tone === "error";
+  const showStatusDetail = stageStatus.tone === "error" && !(panel && error);
 
   useEffect(() => {
-    const session = createVoiceLoop(window, (text) => sendVoiceMessage(chat, text), setVoice);
+    const session = createVoiceLoop(window, (text) => {
+      lastPrompt.current = text;
+      return sendVoiceMessage(chat, text);
+    }, setVoice);
     setLoop(session);
     const leavePage = () => session.stop();
     window.addEventListener("pagehide", leavePage);
@@ -56,9 +60,16 @@ export default function AssistantPage() {
     if (panel) bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, panel]);
 
+  const cancelReply = async () => {
+    if (chat.status !== "submitted" && chat.status !== "streaming") return;
+    await stop();
+    const lastMessage = chat.messages.at(-1);
+    if (lastMessage?.role === "assistant") setInterruptedReplyId(lastMessage.id);
+  };
+
   const stopConversation = () => {
     loop?.stop();
-    if (busy) void stop();
+    void cancelReply();
   };
 
   const onSubmit = (event: React.FormEvent) => {
@@ -86,8 +97,7 @@ export default function AssistantPage() {
         </div>
 
         <div
-          role="status"
-          aria-live="polite"
+          role={panel && error ? undefined : "status"}
           data-stage-status={stageStatus.tone}
           className={cn(
             "flex min-h-9 max-w-[66%] items-center gap-2.5 rounded-full border px-3.5 py-1.5 shadow-xs backdrop-blur transition-colors",
@@ -105,14 +115,7 @@ export default function AssistantPage() {
           <div className="min-w-0">
             <p className="text-xs font-semibold leading-tight">{stageStatus.label}</p>
             {showStatusDetail && (
-              <p
-                className={cn(
-                  "text-xs leading-snug",
-                  stageStatus.tone === "error"
-                    ? "line-clamp-2 text-[var(--error-ink)]/85 sm:truncate"
-                    : "hidden truncate text-muted-foreground sm:block",
-                )}
-              >
+              <p className="line-clamp-2 text-xs leading-snug text-[var(--error-ink)]/85 sm:truncate">
                 {stageStatus.detail}
               </p>
             )}
@@ -131,12 +134,11 @@ export default function AssistantPage() {
           lastPrompt.current = text;
           void sendMessage({ text });
         }}
-        onRetry={() => {
-          const text = lastPrompt.current;
-          if (!text || busy) return;
+        onRetry={lastPrompt.current ? () => {
+          if (busy) return;
           loop?.stop();
-          void sendMessage({ text });
-        }}
+          void sendMessage({ text: lastPrompt.current });
+        } : undefined}
       />
 
       <nav
@@ -146,11 +148,12 @@ export default function AssistantPage() {
         <div className="grid w-full max-w-md grid-cols-3 gap-1.5 rounded-[1.5rem] border border-border bg-white/85 p-1.5 shadow-[0_14px_40px_rgba(28,43,37,0.09)] backdrop-blur-xl">
           <button
             type="button"
-            aria-label={voiceActive ? "停止語音" : "開始語音"}
+            aria-label={voiceActive ? "停止語音" : voiceUnavailable ? "麥克風不可用" : busy ? "中斷回覆並開始語音" : "開始語音"}
             aria-pressed={voiceActive}
             disabled={!loop || voiceUnavailable}
-            onClick={voiceActive ? stopConversation : () => {
+            onClick={voiceActive ? stopConversation : async () => {
               setPanel(null);
+              if (busy) await cancelReply();
               loop?.start();
             }}
             className={cn(
@@ -159,18 +162,16 @@ export default function AssistantPage() {
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : voiceUnavailable
                   ? "text-muted-foreground"
-                  : busy
-                    ? "text-foreground/80 hover:bg-muted"
-                    : !panel
-                      ? "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15"
-                      : "text-foreground/80 hover:bg-muted",
+                  : busy || !panel
+                    ? "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15"
+                    : "text-foreground/80 hover:bg-muted",
             )}
           >
             <Icon
               name={voiceActive ? "stop" : voiceUnavailable ? "mic-off" : "microphone"}
-              className={cn("size-5 shrink-0", voiceUnavailable && "opacity-60")}
+              className="size-5 shrink-0"
             />
-            <span>{voiceActive ? "停止語音" : voiceUnavailable ? "麥克風不可用" : "麥克風"}</span>
+            <span>{voiceActive ? "停止語音" : voiceUnavailable ? "麥克風不可用" : busy ? "語音插話" : "麥克風"}</span>
           </button>
           <button
             type="button"

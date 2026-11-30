@@ -63,7 +63,7 @@ export function Stage({
 
   return (
     <section
-      aria-label="Assistant stage"
+      aria-label="助理舞台"
       data-testid="voice-stage"
       className={cn(
         "relative flex min-h-0 flex-1 overflow-hidden transition-opacity duration-200",
@@ -72,56 +72,49 @@ export function Stage({
     >
       <div
         data-testid="voice-stage-scroll"
-        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]"
+        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)]"
       >
         {primaryCard ? (
-          <div className="stage-grid stage-content-wrap relative">
+          <div className={cn("stage-content-wrap relative w-full", (summary || cardPending) && "stage-grid")}>
             <div data-testid="stage-primary-card" className="mx-auto w-full max-w-md">
               {primaryCard}
             </div>
-            <div className="mx-auto w-full max-w-md sm:max-w-none">
-              <div className="mb-2.5 flex items-center gap-2">
-                <p className="eyebrow">
-                  <span className={cn(isSpeaking && "text-[var(--status-speaking)]")}>
+            {(summary || cardPending) && (
+              <div className="stage-summary mx-auto w-full max-w-md sm:max-w-none">
+                <div className="mb-2.5 flex min-h-4 items-center gap-2.5">
+                  {cardPending && (
+                    <span className="size-2 shrink-0 animate-pulse rounded-full bg-[var(--status-waiting)]" aria-hidden />
+                  )}
+                  <p className={cn("eyebrow", isSpeaking && "text-[var(--status-speaking)]")}>
                     {cardPending ? "正在生成卡片" : isSpeaking ? "朗讀中" : "摘要"}
-                  </span>
-                </p>
-                {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
-                {cardPending && (
-                  <span className="inline-block size-2 animate-pulse rounded-full bg-[var(--status-waiting)]" aria-hidden />
+                  </p>
+                  {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
+                </div>
+                {summary ? (
+                  <p
+                    className={cn(
+                      "whitespace-pre-line text-pretty text-base font-normal leading-relaxed text-foreground sm:text-lg",
+                      cardPending && "opacity-75",
+                    )}
+                  >
+                    {summary}
+                  </p>
+                ) : busy && (
+                  <div aria-label="正在準備摘要" className="space-y-2.5 py-1">
+                    <div className="h-4 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
+                    <div className="h-4 w-4/5 animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
+                  </div>
                 )}
               </div>
-              {summary ? (
-                <p
-                  className={cn(
-                    "whitespace-pre-line text-pretty text-base font-normal leading-relaxed text-foreground sm:text-lg",
-                    cardPending && "opacity-75",
-                  )}
-                >
-                  {summary}
-                </p>
-              ) : busy ? (
-                <div aria-label="正在準備摘要" className="space-y-2.5 py-1">
-                  <div className="h-4 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
-                  <div className="h-4 w-4/5 animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
-                </div>
-              ) : (
-                <p className="text-base leading-relaxed text-muted-foreground">最新卡片已完成。</p>
-              )}
-            </div>
+            )}
           </div>
         ) : summary ? (
-          <div className="stage-content-wrap relative max-w-2xl text-center">
-            <div className="mb-3 inline-flex items-center justify-center gap-2">
+          <div className="stage-content-wrap relative max-w-2xl text-left">
+            <div className="mb-3 inline-flex items-center gap-2">
               <p className="eyebrow">{isSpeaking ? "朗讀中" : "摘要"}</p>
               {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
             </div>
-            <p
-              className={cn(
-                "whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl",
-                summary.length > 90 && "text-left",
-              )}
-            >
+            <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl">
               {summary}
             </p>
           </div>
