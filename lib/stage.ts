@@ -1,4 +1,4 @@
-import type { UIMessage } from "ai";
+import type { ChatStatus, UIMessage } from "ai";
 import { splitBlocks, type Segment } from "./aide-os/split-blocks.ts";
 import { calendarResult } from "./live/calendar.ts";
 import { formatTaipei } from "./live/calendar-speech.ts";
@@ -10,20 +10,20 @@ export type StageTone = "idle" | "listening" | "waiting" | "speaking" | "error";
 
 export function getStageStatus(
   voice: VoiceState,
-  busy: boolean,
+  chatStatus: ChatStatus,
   error?: Error,
   unavailable?: string,
-  pendingCard = false,
 ) {
   const notice = error?.message ?? voice.notice;
   if (notice) return { tone: "error" as const, label: "發生錯誤", detail: notice };
   if (voice.phase === "speaking") {
     return { tone: "speaking" as const, label: "朗讀中", detail: "正在朗讀回覆…" };
   }
-  if (voice.phase === "thinking" || busy) {
-    return pendingCard || voice.phase === "thinking"
-      ? { tone: "waiting" as const, label: "思考中", detail: "正在準備回覆…" }
-      : { tone: "waiting" as const, label: "回覆中", detail: "正在接收回覆…" };
+  if (chatStatus === "streaming") {
+    return { tone: "waiting" as const, label: "回覆中", detail: "正在接收回覆…" };
+  }
+  if (chatStatus === "submitted" || voice.phase === "thinking") {
+    return { tone: "waiting" as const, label: "思考中", detail: "正在準備回覆…" };
   }
   if (voice.phase === "listening" || voice.phase === "starting" || voice.phase === "restarting") {
     const detail = voice.phase === "listening" ? "直接說就好，我在聽。"
