@@ -18,12 +18,14 @@ For each implementation step, the primary working session starts an independent 
 
 Land every feature through a pull request to `main` from its feature branch, with a Conventional Commit title. Do not push feature branches straight to `main`.
 
+Write the PR title and body in English. Use no icons and no emoji. Keep the sections and order of the template in [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md): Purpose, Implementation, Related Issue, Demo, Others. Do not add or drop sections.
+
 The PR body must carry the real browser evidence for the change, so a reviewer can preview the behavior without running the app:
 
 - Screenshots of each user-visible state (idle, listening, speaking, error, and each card).
 - A short screen recording (GIF or MP4, kept under a few MB) of the interactive acceptance steps, recorded from an actual browser session.
 
-Store the media under `docs/assets/<topic>/` in the branch and embed it in the PR body with repo-relative paths. Capture the evidence from the real app, never mock up or fabricate screenshots. The independent Claude Code reviewer checks the same PR evidence before returning its verdict.
+Store the media under `docs/assets/<topic>/` in the branch and embed it in the PR body with repo-relative paths, under the Demo section. Capture the evidence from the real app, never mock up or fabricate screenshots. The independent Claude Code reviewer checks the same PR evidence before returning its verdict.
 
 ## Commit messages
 
