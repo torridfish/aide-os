@@ -74,7 +74,7 @@ async function main() {
 
   const mockPort = await freePort();
   const appPort = await freePort();
-  const API_KEY = "mock-secret-key";
+  const API_KEY = "mock-test-key";
 
   step(`mock OpenAI-compatible server on :${mockPort}`);
   start(process.execPath, ["scripts/mock-openai.mjs"], { MOCK_PORT: String(mockPort), MOCK_API_KEY: API_KEY }, "mock");
