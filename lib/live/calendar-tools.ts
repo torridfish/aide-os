@@ -9,7 +9,7 @@ export function taipeiToday(date = new Date()) {
 }
 
 export function liveDataPrompt(base: string) {
-  return `${base}\nCurrent Asia/Taipei date: ${taipeiToday()}. Resolve relative calendar dates explicitly. For TWSE price questions call getPrice. For calendar questions call getCalendar. The page and speech render checked tool results directly. Never guess data or emit a live-data block.`;
+  return `${base}\nCurrent Asia/Taipei date: ${taipeiToday()}. Resolve relative calendar dates explicitly. For TWSE price questions call getPrice. For calendar questions call getCalendar. For task or todo questions call getTasks. The page and speech render checked tool results directly. Never guess data or emit a live-data block.`;
 }
 
 export function calendarTools(mode: string | undefined) {
