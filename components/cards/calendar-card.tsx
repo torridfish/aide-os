@@ -19,7 +19,7 @@ function taipeiMonthDay(iso: string): string {
 
 function formatRangeTitle(startDate: string, days: number): string {
   const dateLabel = formatTaipei(`${startDate}T00:00:00+08:00`, true);
-  return days > 1 ? `${dateLabel} 起 ${days} 天` : dateLabel;
+  return days > 1 ? `${dateLabel}起 ${days} 天` : dateLabel;
 }
 
 function formatCardEventTime(
@@ -62,7 +62,7 @@ function CalendarErrorCard({
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5 text-muted-foreground">
           <Icon name="alert" className="size-4 text-[var(--error-ink)]" />
-          <span>行事曆讀取失敗</span>
+          <span>行事曆</span>
         </p>
         <CardTitle className="text-xl text-[var(--error-ink)]">{message}</CardTitle>
       </CardHeader>
