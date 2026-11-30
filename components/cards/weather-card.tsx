@@ -16,6 +16,7 @@ const CONDITION: Record<NonNullable<WeatherProps["condition"]>, { icon: IconName
 };
 
 const fmt = (n: number) => `${Math.round(n)}°`;
+const weatherBadgeClass = "gap-1.5 px-2.5 py-1 [&>svg]:size-4";
 
 export function WeatherCard({ props }: { props: WeatherProps }) {
   const cond = props.condition ? CONDITION[props.condition] : undefined;
@@ -29,7 +30,7 @@ export function WeatherCard({ props }: { props: WeatherProps }) {
         <CardTitle className="text-xl">{props.city}</CardTitle>
         {cond && (
           <CardAction>
-            <Badge variant="secondary" className="gap-2 px-3 py-2 [&>svg]:size-5">
+            <Badge variant="secondary" className={weatherBadgeClass}>
               <Icon name={cond.icon} className="text-primary" />
               {cond.label}
             </Badge>
@@ -52,8 +53,8 @@ export function WeatherCard({ props }: { props: WeatherProps }) {
             </span>
           )}
           {props.rain !== undefined && (
-            <Badge variant="secondary" className="gap-1.5 px-2.5 py-1 text-xs font-medium tabular-nums">
-              <Icon name="droplet" className="size-4 text-primary" />
+            <Badge variant="secondary" className={weatherBadgeClass}>
+              <Icon name="droplet" className="text-primary" />
               {Math.round(props.rain * 100)}% 降雨
             </Badge>
           )}
@@ -71,7 +72,7 @@ export function WeatherSkeleton() {
         <Skeleton className="h-3.5 w-20" />
         <Skeleton className="h-6 w-32" />
         <CardAction>
-          <Skeleton className="h-9 w-28 rounded-full" />
+          <Skeleton className="h-6 w-24 rounded-full" />
         </CardAction>
       </CardHeader>
       <CardContent className="flex items-end justify-between border-t border-border/70 pt-4">
