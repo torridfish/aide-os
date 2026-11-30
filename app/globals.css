@@ -156,7 +156,7 @@
     display: grid;
     width: 100%;
     max-width: 60rem;
-    align-items: center;
+    align-items: start;
     gap: 1.5rem;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -175,6 +175,11 @@
     .stage-grid {
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       gap: 2.25rem;
+    }
+
+    .stage-grid > .stage-summary {
+      /* Match the card's top padding and border. */
+      padding-top: calc(1.25rem + 1px);
     }
 
     .stage-content-wrap {

@@ -151,7 +151,7 @@ export function ConversationPanel({
             );
           })}
           {submitted && <p className="animate-pulse text-sm text-muted-foreground">思考中…</p>}
-          {error && <p role="alert" className="text-sm font-medium text-[var(--error-ink)]">Error: {error.message}</p>}
+          {error && <p role="alert" className="text-sm font-medium text-[var(--error-ink)]">{error.message}</p>}
           <div ref={bottomRef} />
         </section>
 

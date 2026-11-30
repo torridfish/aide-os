@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     stopWhen: stepCountIs(tools ? 2 : 1),
     prepareStep: ({ stepNumber }) => stepNumber > 0 ? { toolChoice: "none" } : {},
     system: tools ? liveDataPrompt(SYSTEM_PROMPT, { tasks: Boolean(tasks) }) : SYSTEM_PROMPT,
-    messages: convertToModelMessages(messages),
+    messages: convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),
     abortSignal: req.signal,
   });
 

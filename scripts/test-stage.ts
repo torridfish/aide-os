@@ -117,6 +117,9 @@ test("listening, waiting, speaking and errors have distinct stage states", () =>
   assert.deepEqual(getStageStatus({ phase: "thinking" }, false), {
     tone: "waiting", label: "思考中", detail: "正在準備回覆…",
   });
+  assert.deepEqual(getStageStatus({ phase: "idle" }, true), {
+    tone: "waiting", label: "回覆中", detail: "正在接收回覆…",
+  });
   assert.deepEqual(getStageStatus({ phase: "speaking" }, false), {
     tone: "speaking", label: "朗讀中", detail: "正在朗讀回覆…",
   });
@@ -179,24 +182,33 @@ test("a calendar tool result becomes the stage card and its grounded summary", (
   assert.ok(!stage.summary.includes("999"));
 });
 
-test("a live tool failure keeps the fallback stage card and spoken fallback", () => {
+test("a live tool failure keeps the fallback stage card without a second explanation", () => {
   const failedPrice = selectStage([
     assistantParts("a1", [{ type: "tool-getPrice", state: "output-available", output: { ok: false, symbol: "0050", demo: true } }]),
   ], false);
   assert.equal(failedPrice.liveCard?.type, "price");
-  assert.equal(failedPrice.summary, "查不到 0050 的成交價。");
+  assert.equal(failedPrice.summary, "");
 
   const toolError = selectStage([
     assistantParts("a2", [{ type: "tool-getCalendar", state: "output-error" }]),
   ], false);
   assert.equal(toolError.liveCard?.type, "calendar");
-  assert.equal(toolError.summary, "無法取得即時資料，請稍後再試。");
+  assert.equal(toolError.summary, "");
 
-  const pending = selectStage([
-    assistantParts("a3", [{ type: "tool-getPrice", state: "input-available" }]),
-  ], true);
+  const invalidCalendar = selectStage([
+    assistantParts("a3", [{ type: "tool-getCalendar", state: "output-available", output: {} }]),
+  ], false);
+  assert.equal(invalidCalendar.liveCard?.type, "calendar");
+  assert.equal(invalidCalendar.summary, "");
+});
+
+test("interrupting a reply clears its incomplete card from the stage until the next reply", () => {
+  const messages = [assistantParts("a1", [{ type: "tool-getPrice", state: "input-available" }])];
+  const pending = selectStage(messages, true);
   assert.equal(pending.liveCard?.type, "price");
   assert.equal(pending.summary, "正在查詢成交價…");
+  assert.deepEqual(selectStage(messages, false, "a1"), { summary: "", card: undefined, liveCard: undefined });
+  assert.equal(selectStage([...messages, message("a2", "assistant", "收到。")], false, "a1").summary, "收到。");
 });
 
 test("a text-only reply clears a stale live card", () => {
