@@ -4,6 +4,7 @@ import { Chat, useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConversationPanel } from "@/components/conversation-panel";
+import { IconSettings } from "@/components/icon-settings";
 import { Icon } from "@/components/icons";
 import { Stage } from "@/components/stage";
 import { getStageStatus, selectStage } from "@/lib/stage";
@@ -99,7 +100,8 @@ export default function AssistantPage() {
           <p className="text-[15px] font-semibold tracking-tight text-foreground">Aide OS</p>
         </div>
 
-        <div className="relative shrink-0">
+        <div className="relative shrink-0 flex items-center gap-2">
+          <IconSettings />
           <button
             ref={historyButtonRef}
             type="button"

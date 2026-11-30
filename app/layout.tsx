@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_TC, Plus_Jakarta_Sans } from "next/font/google";
+import { IconStyleProvider } from "@/components/icon-style-provider";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -30,7 +31,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-Hant-TW" className={`${plusJakarta.variable} ${notoSansTC.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans"><IconStyleProvider>{children}</IconStyleProvider></body>
     </html>
   );
 }
