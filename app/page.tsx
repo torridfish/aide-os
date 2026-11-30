@@ -5,6 +5,7 @@ import type { UIMessage } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConversationPanel } from "@/components/conversation-panel";
 import { Icon } from "@/components/icons";
+import { ThemeSettings } from "@/components/theme-settings";
 import { Stage } from "@/components/stage";
 import { getStageStatus, selectStage } from "@/lib/stage";
 import { cn } from "@/lib/utils";
@@ -100,6 +101,7 @@ export default function AssistantPage() {
         </div>
 
         <div className="relative shrink-0">
+          <ThemeSettings />
           <button
             ref={historyButtonRef}
             type="button"
@@ -173,7 +175,7 @@ export default function AssistantPage() {
           "stage-microphone z-20 grid place-items-center rounded-full border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed",
           voiceUnavailable
             ? "border-border bg-card text-muted-foreground"
-            : "bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(34,92,75,0.24)] hover:bg-primary/90",
+            : "theme-microphone bg-primary text-primary-foreground hover:bg-primary/90",
           microphoneState === "listening" && "ring-2 ring-primary ring-offset-2 ring-offset-[var(--surface-canvas)]",
         )}
       >
