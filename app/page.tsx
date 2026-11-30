@@ -2,33 +2,29 @@
 
 import { Chat, useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
-import { useEffect, useRef, useState } from "react";
-import { CalendarCard } from "@/components/cards/calendar-card";
-import { hasSuccessfulPrice } from "@/lib/live/price";
-import { PriceCard } from "@/components/cards/price-card";
-import { MessageContent } from "@/components/message-content";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ConversationPanel } from "@/components/conversation-panel";
+import { Icon } from "@/components/icons";
+import { Stage, statusColors } from "@/components/stage";
+import { getStageStatus, selectStage } from "@/lib/stage";
 import { cn } from "@/lib/utils";
 import { createVoiceLoop, type VoiceState } from "@/lib/voice/loop";
 import { sendVoiceMessage } from "@/lib/voice/chat";
 
-const voiceLabels = {
-  idle: "Voice off",
-  starting: "Starting microphone…",
-  listening: "Listening…",
-  thinking: "Waiting for reply…",
-  speaking: "Reading reply aloud…",
-  restarting: "Preparing to listen…",
-};
+type PanelMode = "history" | "keyboard" | null;
 
-export default function ChatPage() {
+export default function AssistantPage() {
   const [chat] = useState(() => new Chat<UIMessage>({}));
   const { messages, sendMessage, status, stop, error } = useChat({ chat });
   const [voice, setVoice] = useState<VoiceState>({ phase: "idle" });
   const [loop, setLoop] = useState<ReturnType<typeof createVoiceLoop> | null>(null);
   const [input, setInput] = useState("");
+  const [panel, setPanel] = useState<PanelMode>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
   const voiceActive = voice.phase !== "idle";
+  const stage = useMemo(() => selectStage(messages, busy), [messages, busy]);
+  const stageStatus = getStageStatus(voice, busy, error, loop?.unavailable);
 
   useEffect(() => {
     const session = createVoiceLoop(window, (text) => sendVoiceMessage(chat, text), setVoice);
@@ -42,16 +38,16 @@ export default function ChatPage() {
   }, [chat]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages]);
+    if (panel) bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, panel]);
 
   const stopConversation = () => {
     loop?.stop();
     if (busy) void stop();
   };
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     const text = input.trim();
     if (!text || busy) return;
     loop?.stop();
@@ -60,90 +56,102 @@ export default function ChatPage() {
   };
 
   return (
-    <main className="mx-auto flex h-dvh max-w-2xl flex-col">
-      <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
-        <div>
-          <h1 className="font-semibold tracking-tight">md2ui</h1>
-          <p role="status" className="text-muted-foreground text-sm">
-            {loop?.unavailable ? `${loop.unavailable} You can type a message.` : voice.notice ?? voiceLabels[voice.phase]}
-          </p>
+    <main className="flex h-dvh flex-col overflow-hidden bg-[#f4f6f2] text-[#25332e]">
+      <header className="relative z-10 flex min-h-20 items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+        <div className="flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-[#285f4f] text-sm font-semibold text-white" aria-hidden>
+            m
+          </div>
+          <div>
+            <p className="text-sm font-semibold tracking-tight">md2ui</p>
+            <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#7b867f]">Voice assistant</p>
+          </div>
         </div>
-        <button
-          type="button"
-          className="min-h-11 shrink-0 rounded-md border px-3 text-sm disabled:opacity-50"
-          disabled={!loop || !!loop.unavailable || (!voiceActive && busy)}
-          onClick={voiceActive ? stopConversation : () => loop?.start()}
+
+        <div
+          role="status"
+          aria-live="polite"
+          data-stage-status={stageStatus.tone}
+          className="flex max-w-[62%] items-center gap-3 rounded-full border border-[#dfe5df] bg-white/65 px-4 py-2.5 shadow-sm backdrop-blur"
         >
-          {voiceActive ? "Stop voice" : "Start voice"}
-        </button>
+          <span className="relative flex size-2 shrink-0" aria-hidden>
+            {stageStatus.tone !== "idle" && stageStatus.tone !== "error" && (
+              <span className={cn("absolute inline-flex size-full animate-ping rounded-full opacity-40", statusColors[stageStatus.tone])} />
+            )}
+            <span className={cn("relative inline-flex size-2 rounded-full", statusColors[stageStatus.tone])} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold">{stageStatus.label}</p>
+            <p className="hidden truncate text-[11px] text-[#758079] sm:block">{stageStatus.detail}</p>
+          </div>
+        </div>
       </header>
 
-      <section className="flex-1 space-y-6 overflow-y-auto px-4 py-6" aria-live="polite">
-        {messages.length === 0 && (
-          <p className="text-muted-foreground text-sm">Ask about the weather, or for a checklist.</p>
-        )}
-        {messages.map((m, mi) => {
-          const isLast = mi === messages.length - 1;
-          // A price turn is grounded in its tool result; model-authored numbers stay off screen.
-          const hasPrice = m.role === "assistant" && m.parts.some((part) => ["tool-getPrice", "tool-getCalendar"].includes(part.type));
-          return (
-            <div key={m.id} className={cn("flex", m.role === "user" && "justify-end")}>
-              <div
-                className={cn(
-                  m.role === "user" ? "bg-primary text-primary-foreground max-w-[85%] rounded-2xl px-4 py-2" : "w-full",
-                )}
-              >
-                {m.parts.map((part, pi) =>
-                  part.type === "text" && !hasPrice ? (
-                    m.role === "user" ? (
-                      <p key={pi} className="whitespace-pre-wrap">
-                        {part.text}
-                      </p>
-                    ) : (
-                      <MessageContent
-                        key={pi}
-                        text={part.text}
-                        final={part.state === "done" || !(isLast && busy)}
-                      />
-                    )
-                  ) : part.type === "tool-getPrice" && m.role === "assistant" ? (
-                    <PriceCard key={pi} state={part.state} output={part.output} />
-                  ) : part.type === "tool-getCalendar" && m.role === "assistant" ? (
-                    <CalendarCard key={pi} state={part.state} output={part.output} />
-                  ) : null,
-                )}
-                {hasSuccessfulPrice(m.parts) && <p className="text-muted-foreground text-sm">成交價已顯示於上方。</p>}
-              </div>
-            </div>
-          );
-        })}
-        {status === "submitted" && <p className="text-muted-foreground animate-pulse text-sm">…</p>}
-        {error && <p className="text-destructive text-sm">Error: {error.message}</p>}
-        <div ref={bottomRef} />
-      </section>
+      <Stage content={stage} busy={busy} />
 
-      <form onSubmit={onSubmit} className="flex gap-2 border-t p-3">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Message md2ui"
-          className="bg-background focus-visible:ring-ring/50 min-w-0 flex-1 rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
-          aria-label="Message"
-        />
-        {busy ? (
-          <button type="button" onClick={stopConversation} className="rounded-md border px-4 text-sm">
-            Stop
-          </button>
-        ) : (
+      <nav aria-label="Assistant controls" className="relative z-10 flex justify-center px-4 pb-6 pt-3 sm:pb-8">
+        <div className="grid w-full max-w-md grid-cols-3 gap-2 rounded-[1.75rem] border border-[#dfe5df] bg-white/75 p-2 shadow-[0_16px_50px_rgba(40,64,52,0.08)] backdrop-blur-xl">
           <button
-            type="submit"
-            disabled={!input.trim()}
-            className="bg-primary text-primary-foreground rounded-md px-4 text-sm disabled:opacity-50"
+            type="button"
+            aria-label={voiceActive ? "Stop voice" : "Start voice"}
+            aria-pressed={voiceActive}
+            disabled={!loop || !!loop.unavailable || (!voiceActive && busy)}
+            onClick={voiceActive ? stopConversation : () => {
+              setPanel(null);
+              loop?.start();
+            }}
+            className={cn(
+              "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-2 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66] disabled:cursor-not-allowed disabled:opacity-40",
+              voiceActive ? "bg-[#285f4f] text-white" : "text-[#4e5e55] hover:bg-[#edf1ec]",
+            )}
           >
-            Send
+            <Icon name={voiceActive ? "stop" : "microphone"} className="size-5" />
+            {voiceActive ? "Stop voice" : "Microphone"}
           </button>
-        )}
-      </form>
+          <button
+            type="button"
+            aria-label={panel === "keyboard" ? "Close keyboard" : "Type a message"}
+            aria-expanded={panel === "keyboard"}
+            onClick={() => setPanel((current) => current === "keyboard" ? null : "keyboard")}
+            className={cn(
+              "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-2 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66]",
+              panel === "keyboard" ? "bg-[#e3ece6] text-[#285f4f]" : "text-[#4e5e55] hover:bg-[#edf1ec]",
+            )}
+          >
+            <Icon name="keyboard" className="size-5" />
+            Keyboard
+          </button>
+          <button
+            type="button"
+            aria-label={panel === "history" ? "Close history" : "Open history"}
+            aria-expanded={panel === "history"}
+            onClick={() => setPanel((current) => current === "history" ? null : "history")}
+            className={cn(
+              "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-2 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66]",
+              panel === "history" ? "bg-[#e3ece6] text-[#285f4f]" : "text-[#4e5e55] hover:bg-[#edf1ec]",
+            )}
+          >
+            <Icon name="history" className="size-5" />
+            History
+          </button>
+        </div>
+      </nav>
+
+      {panel && (
+        <ConversationPanel
+          messages={messages}
+          busy={busy}
+          submitted={status === "submitted"}
+          error={error}
+          input={input}
+          mode={panel}
+          bottomRef={bottomRef}
+          onInput={setInput}
+          onSubmit={onSubmit}
+          onStop={stopConversation}
+          onClose={() => setPanel(null)}
+        />
+      )}
     </main>
   );
 }
