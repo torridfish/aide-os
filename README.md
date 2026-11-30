@@ -29,7 +29,7 @@ The browser sends chat requests to a Next.js route. The route forwards each requ
 - Markdown replies and typed cards for weather, lists, recipes, explanations, and illustrative candlestick charts.
 - Read-only live tools for TWSE prices and Google Calendar through Hermes.
 - An optional Outline checklist reader through a local Magpie MCP hub. The task card currently runs on the `/tasks-preview` test page.
-- Responsive stage layout for phone portrait and landscape displays.
+- Responsive stage layout for phone portrait and landscape screens.
 
 ## Card format and safety
 
@@ -43,7 +43,7 @@ Tokyo is mild today.
 ```
 ````
 
-The renderer uses a component registry and a Zod schema for each supported card. Unknown card types and invalid data use fallback views. The renderer does not execute model-authored HTML. Remote images are disabled unless their host is added to an explicit allowlist.
+The renderer uses a component registry and a Zod schema for each supported card. Unknown card types and invalid data use fallback views. The renderer does not execute model-authored HTML. Remote images load only from an explicit allowlist, which is empty by default.
 
 ## Requirements
 
@@ -87,7 +87,7 @@ This setup uses a local mock model and fixed demo data. It does not need API cre
 
 5. Open <http://localhost:3000>. Select the microphone and ask a question.
 
-Try `Weather in Tokyo?` for weather and list cards. The mock returns the same Chinese weather and list reply for other questions that do not match a fixture. Try `台積電 2330 現在多少錢？` for a demo price card. Try `2025年1月2日起三天有什麼行程？` for demo calendar events. Try `蔥花炒蛋`, `RSA`, or `示意 K 線` for recipe, explainer, or illustrative candlestick cards. Demo results are fixed fixtures, not current data.
+Try `Weather in Tokyo?` for weather and list cards. The mock returns the same Chinese weather and list reply for other questions that do not match a fixture. Try `台積電 2330 現在多少錢？` for a demo price card. Try `2025年1月2日起三天有什麼行程？` for demo calendar events. Try `蔥花炒蛋`, `RSA`, or `示意 K 線` for recipe, explainer, or illustrative candlestick cards. Demo results come from fixed fixtures, not current data.
 
 To try the task card, add `AIDE_OS_ENABLE_TASKS=1` to `.env.local`. Open <http://localhost:3000/tasks-preview> and ask `我的待辦有哪些？`.
 
@@ -101,7 +101,7 @@ Set `AIDE_OS_LIVE_MODE=hermes` to enable live integrations. The server runs Pyth
 - The calendar tool uses the Hermes `google-workspace` wrapper. It performs read-only calendar queries. A wrapper limitation can prevent detection of a short page that omitted later events.
 - The task reader needs `AIDE_OS_ENABLE_TASKS=1` and a local Magpie MCP hub with Outline access. It only reads documents. `AIDE_OS_TASKS_DOCUMENT` can select a document by ID or URL. Without this setting, the reader selects a recently updated document that matches `待辦`.
 
-See `.env.example` for optional settings such as the Hermes executable path, calendar IDs, and Magpie hub URL. The task card is available on `/tasks-preview` for testing. The main assistant page does not currently display task results.
+See `.env.example` for optional settings such as the Hermes executable path, calendar IDs, and Magpie hub URL. The task card is available on `/tasks-preview` for testing. The main assistant page does not currently show task results.
 
 ### Security and privacy
 
@@ -111,7 +111,7 @@ Live integrations can return private calendar events and Outline tasks to the pe
 
 ## Tests and build
 
-Run the checks locally with Node.js 22.18 or later:
+Run the tests locally with Node.js 22.18 or later:
 
 ```bash
 npm run typecheck
@@ -135,11 +135,11 @@ npm run e2e:m3:calendar
 npm run e2e:m3:tasks
 ```
 
-Stop `npm run dev` before you run the E2E scripts. Each script starts local servers and uses the shared `.next` directory, so run the scripts sequentially. The price, calendar, and tasks scripts set demo mode. Unset `AIDE_OS_LIVE_MODE` in your shell and remove it from `.env.local` before you run `e2e:m1`, or the test can enable live tools. The scripts need no secrets. Browser speech is mocked in these tests. Test microphone and speaker behavior on a real device before release.
+Stop `npm run dev` before you run the E2E scripts. Each script starts local servers and uses the shared `.next` directory, so run the scripts sequentially. The price, calendar, and tasks scripts set demo mode. Unset `AIDE_OS_LIVE_MODE` in your shell and remove it from `.env.local` before you run `e2e:m1`, or the test can enable live tools. The scripts need no secrets. These tests mock browser speech. Test microphone and speaker behavior on a real device before release.
 
 ## Continuous integration
 
-GitHub Actions runs on pull requests and pushes to `main` or `ci/**` branches. It installs dependencies with `npm ci`, then runs type checking, unit tests, a production build, and the mock browser tests. The E2E tests run sequentially. CI does not run the `live:*` scripts. It uploads E2E logs and screenshots as an artifact when files exist.
+GitHub Actions runs on pull requests and pushes to `main` or `ci/**` branches. It installs dependencies with `npm ci`, then runs the TypeScript compiler, unit tests, a production build, and the mock browser tests. The E2E tests run sequentially. CI does not run the `live:*` scripts. It uploads E2E logs and screenshots as an artifact when files exist.
 
 See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the workflow.
 
