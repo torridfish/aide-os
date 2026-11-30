@@ -23,13 +23,16 @@ def main(start, days):
     for calendar_id in ids:
         end = (datetime.date.fromisoformat(start) + datetime.timedelta(days=days)).isoformat()
         args = [sys.executable, str(script), "calendar", "list", "--calendar", calendar_id,
-                "--start", f"{start}T00:00:00+08:00", "--end", f"{end}T00:00:00+08:00"]
+                "--start", f"{start}T00:00:00+08:00", "--end", f"{end}T00:00:00+08:00", "--max", "101"]
         result = json.loads(terminal_tool(shlex.join(args), timeout=25))
         if result.get("exit_code") != 0 or result.get("error"):
             detail = str(result.get("output", ""))
             reason = "OAuth refresh failed (invalid_scope)" if "invalid_scope" in detail else "read command failed"
             raise RuntimeError(f"Google Calendar {reason}")
-        events.extend(json.loads(result["output"]))
+        page = json.loads(result["output"])
+        if len(page) > 100:
+            raise RuntimeError("Calendar result exceeds the 100-event per-calendar safety limit")
+        events.extend(page)
     print(json.dumps(events, ensure_ascii=False))
 
 
