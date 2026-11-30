@@ -95,7 +95,7 @@ export default function AssistantPage() {
       <header className="stage-header relative z-20 flex shrink-0 items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs" aria-hidden>
-            <Icon name="brand" className="size-4.5" />
+            <Icon name="brand" className="size-4.5 stroke-[2.2]" />
           </div>
           <p className="text-[15px] font-semibold tracking-tight text-foreground">Aide OS</p>
         </div>
