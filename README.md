@@ -66,7 +66,7 @@ npm run e2e:m1               # mock OpenAI server → next dev → curl /api/cha
 
 ### Security note
 
-`MD2UI_LIVE_MODE=hermes` exposes your real TWSE and Google Calendar data to anyone who can reach the Next.js server. The app has no authentication yet, so run it only on a trusted private network or add authentication before exposing it publicly.
+`MD2UI_LIVE_MODE=hermes` exposes your real TWSE, Google Calendar, and Outline checklist data to anyone who can reach the Next.js server. The app has no authentication yet, so run it only on a trusted private network or add authentication before exposing it publicly.
 
 ### M3 read-only prices
 
@@ -84,6 +84,14 @@ Set `MD2UI_LIVE_MODE=hermes` to enable `getPrice`. It asks the installed Hermes 
 
 - `npm run live:calendar` performs a real Google Calendar read. On this host it currently fails at OAuth refresh with `invalid_scope`; reauthorization is required, so real calendar data is not claimed as verified. The tool returns an unavailable result rather than a false empty schedule.
 - `npm run e2e:m3:calendar` uses a separate mock model and clearly labelled demo event. Try `2025年1月2日有什麼行程？` for reproducible acceptance, or `今天有什麼行程？` with real Google authorization.
+
+### M3 read-only tasks
+
+`getTasks` reads Markdown checklists from Outline via the local Magpie MCP hub (`outline-personal__search_documents` and `outline-personal__read_document`, read-only with zero model-controlled arguments). Set `MD2UI_TASKS_DOCUMENT` to pin an Outline document ID or URL; when unset, it finds the most recently updated document matching `待辦`. Long documents paginate up to 10 pages and fail closed if still truncated or above 200 checklist items. Fenced code blocks are skipped during checklist parsing. Cards and voice summaries use only validated tool output.
+
+- `npm run live:tasks` runs an actual, unmocked Outline checklist read through `md2ui_hermes.tasks`.
+- `npm run e2e:m3:tasks` runs an isolated mock-model and demo-fixture browser acceptance test on `/tasks-preview` (a standalone harness route so `app/page.tsx` layout integration stays conflict-free with the voice-stage UI branch), covering both success and failure states.
+- `MD2UI_MAGPIE_HUB` optionally overrides the local Magpie MCP hub URL (localhost HTTP or HTTPS only; default `http://127.0.0.1:3425/mcp/magpie/hub`). `MAGPIE_API_KEY` is read from the environment or `$HERMES_HOME/.env`.
 
 ### Android voice acceptance
 

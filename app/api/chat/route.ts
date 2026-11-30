@@ -1,6 +1,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
 import { calendarTools, liveDataPrompt } from "@/lib/live/calendar-tools";
+import { taskTools } from "@/lib/live/tasks-tools";
 import { priceTools } from "@/lib/live/tools";
 import { buildSystemPrompt } from "@/lib/cards/prompt";
 
@@ -42,8 +43,8 @@ export async function POST(req: Request) {
   });
 
   const mode = process.env.MD2UI_LIVE_MODE;
-  const enabled = priceTools(mode) || calendarTools(mode);
-  const tools = enabled ? { ...priceTools(mode), ...calendarTools(mode) } : undefined;
+  const enabled = priceTools(mode) || calendarTools(mode) || taskTools(mode);
+  const tools = enabled ? { ...priceTools(mode), ...calendarTools(mode), ...taskTools(mode) } : undefined;
   const result = streamText({
     model: provider.chatModel(model),
     tools,
