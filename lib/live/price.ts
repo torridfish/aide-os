@@ -1,0 +1,23 @@
+import { z } from "zod";
+
+export const symbolSchema = z.string().regex(/^\d{4,6}$/);
+const quote = z.object({
+  symbol: symbolSchema, name: z.string().min(1).max(100), price: z.number().positive(),
+  currency: z.literal("TWD"), asOf: z.iso.datetime({ offset: true }).nullable(),
+});
+export const priceResult = z.discriminatedUnion("ok", [
+  quote.extend({ ok: z.literal(true), demo: z.boolean() }),
+  z.object({ ok: z.literal(false), symbol: symbolSchema, demo: z.boolean() }),
+]);
+
+const feed = z.object({ msgArray: z.array(z.object({
+  c: symbolSchema, n: z.string(), z: z.string(), d: z.string().optional(), t: z.string().optional(),
+})) });
+
+export function parseQuote(symbol: string, body: unknown) {
+  const row = feed.parse(body).msgArray.find((item) => item.c === symbol);
+  if (!row || !/^\d+(\.\d+)?$/.test(row.z)) throw new Error("No last trade for this symbol");
+  const date = row.d?.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+  const time = z.iso.datetime({ offset: true }).safeParse(`${date}T${row.t}+08:00`);
+  return quote.parse({ symbol, name: row.n, price: Number(row.z), currency: "TWD", asOf: time.success ? time.data : null });
+}

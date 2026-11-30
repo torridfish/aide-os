@@ -3,6 +3,7 @@
 import { Chat, useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
+import { PriceCard } from "@/components/cards/price-card";
 import { MessageContent } from "@/components/message-content";
 import { cn } from "@/lib/utils";
 import { createVoiceLoop, type VoiceState } from "@/lib/voice/loop";
@@ -101,6 +102,8 @@ export default function ChatPage() {
                         final={part.state === "done" || !(isLast && busy)}
                       />
                     )
+                  ) : part.type === "tool-getPrice" && m.role === "assistant" ? (
+                    <PriceCard key={pi} state={part.state} output={part.output} />
                   ) : null,
                 )}
               </div>

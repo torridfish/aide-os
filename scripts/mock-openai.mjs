@@ -94,9 +94,19 @@ const server = http.createServer(async (req, res) => {
     send({ id, object: "chat.completion.chunk", created, model, choices: [{ index: 0, delta, finish_reason }] });
 
   chunk({ role: "assistant", content: "" });
-  for (let i = 0; i < SCRIPTED_REPLY.length; i += CHUNK) {
+  let reply = SCRIPTED_REPLY;
+  const last = body.messages?.at(-1);
+  const question = typeof last?.content === "string" ? last.content : JSON.stringify(last?.content ?? "");
+  const symbol = question.match(/\b(\d{4,6})\b/)?.[1];
+  if (last?.role === "user" && symbol && body.tools?.some((t) => t.function?.name === "getPrice")) {
+    chunk({ tool_calls: [{ index: 0, id: `call-${Date.now()}`, type: "function", function: { name: "getPrice", arguments: JSON.stringify({ symbol }) } }] });
+    chunk({}, "tool_calls");
+    return res.end("data: [DONE]\n\n");
+  }
+  if (last?.role === "tool") reply = "查詢結果已顯示。";
+  for (let i = 0; i < reply.length; i += CHUNK) {
     if (res.destroyed) return;
-    chunk({ content: SCRIPTED_REPLY.slice(i, i + CHUNK) });
+    chunk({ content: reply.slice(i, i + CHUNK) });
     await sleep(DELAY);
   }
   chunk({}, "stop");
