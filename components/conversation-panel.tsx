@@ -42,13 +42,13 @@ export function ConversationPanel({
       <div
         aria-hidden
         onClick={onClose}
-        className="fixed inset-0 z-10 bg-[#15221d]/20"
+        className="fixed inset-0 z-10 bg-[var(--overlay-scrim)]"
       />
       <dialog
         ref={dialogRef}
         id="conversation-history"
         aria-label="對話紀錄"
-        className="panel-dialog absolute right-0 top-full bottom-auto left-auto z-20 mt-2 mb-0 flex flex-col overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)] p-0 text-foreground shadow-[0_24px_60px_rgba(20,34,29,0.18)]"
+        className="panel-dialog absolute right-0 top-full bottom-auto left-auto z-20 mt-2 mb-0 flex flex-col overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)] p-0 text-foreground shadow-[0_24px_60px_var(--panel-shadow)]"
         onCancel={(event) => {
           event.preventDefault();
           onClose();

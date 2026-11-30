@@ -84,8 +84,8 @@ export function Stage({
         ) : (
           <div className="relative my-auto flex max-w-xl flex-col items-center px-3 text-center">
             <div className="relative mb-5 grid size-16 place-items-center rounded-full border border-primary/30 sm:size-[4.5rem]" aria-hidden>
-              <span className="absolute inset-2 rounded-full bg-secondary shadow-[0_10px_28px_rgba(34,92,75,0.14)]" />
-              <span className="relative size-7 rounded-full bg-primary shadow-[0_0_0_5px_rgba(255,255,255,0.72)]" />
+              <span className="stage-orb-halo absolute inset-2 rounded-full bg-secondary" />
+              <span className="stage-orb-core relative size-7 rounded-full bg-primary" />
             </div>
             <h1 className="text-balance text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2.25rem]">
               需要我做什麼？
