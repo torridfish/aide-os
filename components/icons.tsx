@@ -24,6 +24,13 @@ export type IconName =
   | "weather-sunny"
   | "weather-wind";
 
+const microphone = (
+  <>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+  </>
+);
+
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   const paths: Record<IconName, React.ReactNode> = {
     alert: (
@@ -68,16 +75,11 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
     ),
     "mic-off": (
       <>
-        <rect x="9" y="3" width="6" height="11" rx="3" />
-        <path d="M4 7l16 14" />
+        {microphone}
+        <path d="M4 4l16 16" />
       </>
     ),
-    microphone: (
-      <>
-        <rect x="9" y="3" width="6" height="11" rx="3" />
-        <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
-      </>
-    ),
+    microphone,
     send: (
       <>
         <path d="m22 2-7 20-4-9-9-4Z" />
