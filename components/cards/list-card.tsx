@@ -43,7 +43,7 @@ export function ListCard({ props }: { props: ListProps }) {
                         : "border-[#7d8f85] bg-white",
                     )}
                   >
-                    {done && <Icon name="check" className="size-3.5" />}
+                    {done && <Icon name="check" className="size-3.5 stroke-[2.5]" />}
                   </span>
                 )}
                 <div className="min-w-0">
