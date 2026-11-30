@@ -133,7 +133,7 @@ try {
       };
     });
     assert.ok(geometry.cardTop >= geometry.stageTop, "expected the card header to be visible");
-    assert.ok(geometry.countBottom <= geometry.stageBottom - 12, "expected the count to be above the stage fade");
+    assert.ok(geometry.countBottom <= geometry.stageBottom - 16, "expected the count to be above the stage fade");
     await page.screenshot({ path: `${OUT}/m3-calendar-tall-landscape.png` });
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844 + 780x380", geometry, card: await card.innerText(), screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));

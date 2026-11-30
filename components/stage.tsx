@@ -72,7 +72,7 @@ export function Stage({
     >
       <div
         data-testid="voice-stage-scroll"
-        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)]"
+        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)]"
       >
         {primaryCard ? (
           <div className={cn("stage-content-wrap relative w-full", (summary || cardPending) && "stage-grid")}>
