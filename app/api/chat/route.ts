@@ -1,0 +1,55 @@
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { buildSystemPrompt } from "@/lib/cards/prompt";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 120;
+
+const SYSTEM_PROMPT = buildSystemPrompt();
+
+export async function POST(req: Request) {
+  // Read env per request so a missing value fails loudly instead of at import.
+  const baseURL = process.env.MD2UI_BASE_URL?.trim();
+  const apiKey = process.env.MD2UI_API_KEY?.trim();
+  const model = process.env.MD2UI_MODEL?.trim();
+  if (!baseURL || !model) {
+    return Response.json(
+      { error: "Server misconfigured: set MD2UI_BASE_URL and MD2UI_MODEL (see .env.example)." },
+      { status: 500 },
+    );
+  }
+
+  let messages: UIMessage[];
+  try {
+    const body = (await req.json()) as { messages?: unknown };
+    if (!Array.isArray(body.messages)) throw new Error("messages must be an array");
+    messages = body.messages as UIMessage[];
+  } catch (e) {
+    return Response.json(
+      { error: `Bad request: ${e instanceof Error ? e.message : "invalid JSON"}` },
+      { status: 400 },
+    );
+  }
+
+  // The key lives only here, on the server; it is never sent to the browser.
+  const provider = createOpenAICompatible({
+    name: "md2ui-upstream",
+    baseURL,
+    apiKey: apiKey || undefined,
+  });
+
+  const result = streamText({
+    model: provider.chatModel(model),
+    system: SYSTEM_PROMPT,
+    messages: convertToModelMessages(messages),
+    abortSignal: req.signal,
+  });
+
+  return result.toUIMessageStreamResponse({
+    onError: (error) => {
+      console.error("[api/chat] upstream error:", error);
+      return "Upstream model error. Check the server logs.";
+    },
+  });
+}
