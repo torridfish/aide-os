@@ -6,6 +6,8 @@
 import assert from "node:assert/strict";
 import { splitBlocks } from "../lib/aide-os/split-blocks.ts";
 import { resolveCard } from "../lib/cards/resolve.ts";
+import { cardSpecs } from "../lib/cards/schemas.ts";
+import { buildSystemPrompt } from "../lib/cards/prompt.ts";
 
 let passed = 0;
 function test(name: string, fn: () => void) {
@@ -101,6 +103,26 @@ test("card syntax inside a normal code fence is left as code", () => {
 test("tilde fences and case-insensitive card prefix", () => {
   const r = resolve1('~~~Card:List\n{"items":["a"]}\n~~~');
   assert.equal(r.type, "ok");
+});
+
+test("the model can answer without a card and each new card example validates", () => {
+  assert.match(buildSystemPrompt(), /A complete reply can contain no cards/);
+  assert.equal(cards("一加一等於二。").length, 0);
+  for (const name of ["candles", "recipe", "explainer"] as const) {
+    const result = resolve1(`\`\`\`card:${name}\n${JSON.stringify(cardSpecs[name].example)}\n\`\`\``);
+    assert.equal(result.type, "ok");
+  }
+});
+
+test("candlestick samples must be ordered and have a valid high-low range", () => {
+  const sample = cardSpecs.candles.example;
+  for (const candles of [
+    [...sample.candles].reverse(),
+    [{ ...sample.candles[0], high: 90 }, sample.candles[1]],
+    [{ ...sample.candles[0], low: 106 }, sample.candles[1]],
+  ]) {
+    assert.equal(resolve1(`\`\`\`card:candles\n${JSON.stringify({ ...sample, candles })}\n\`\`\``).type, "invalid-props");
+  }
 });
 
 console.log(`parser: ${passed} passed`);

@@ -34,6 +34,45 @@ export const SCRIPTED_REPLY = [
   "Anything else?",
 ].join("\n");
 
+const exampleCard = (summary, name, props) => `${summary}\n\n\`\`\`card:${name}\n${JSON.stringify(props)}\n\`\`\`\n`;
+
+function previewReply(question) {
+  if (question.includes("一加一")) return "一加一等於二。";
+  if (question.includes("示意 K 線")) {
+    return exampleCard("用八筆示意資料，看每天的開盤、收盤與價格區間。", "candles", {
+      title: "八日價格走勢示意",
+      candles: [
+        [100, 108, 98, 105], [105, 112, 103, 110], [110, 113, 104, 106], [106, 112, 102, 109],
+        [109, 119, 107, 116], [116, 120, 110, 112], [112, 122, 109, 119], [119, 126, 114, 123],
+      ].map(([open, high, low, close], index) => ({ date: `2025-01-0${index + 2}`, open, high, low, close })),
+    });
+  }
+  if (question.includes("蔥花炒蛋")) {
+    return exampleCard("蔥花炒蛋約十分鐘就能上桌。", "recipe", {
+      title: "蔥花炒蛋",
+      servings: 2,
+      minutes: 10,
+      ingredients: [
+        { name: "雞蛋", amount: "3 顆" }, { name: "蔥", amount: "1 支" },
+        { name: "鹽", amount: "1/4 小匙" }, { name: "植物油", amount: "1 大匙" },
+      ],
+      steps: ["把蔥切細，和雞蛋、鹽拌勻。", "熱鍋下油，倒入蛋液。", "用鍋鏟從外往內推，炒到蛋液完全凝固。"],
+    });
+  }
+  if (question.includes("RSA")) {
+    return exampleCard("RSA 用公鑰加密，私鑰解密。用小數字看運算怎麼進行。", "explainer", {
+      title: "RSA 如何加密？",
+      steps: [
+        { title: "建立金鑰", detail: "選兩個質數 5 和 11。這個示例的公鑰指數為 3，私鑰指數為 27。", example: "n = 5 × 11 = 55" },
+        { title: "用公鑰加密", detail: "把明文 7 做三次方，再取除以 55 的餘數。", example: "7³ mod 55 = 13" },
+        { title: "用私鑰解密", detail: "把密文 13 做 27 次方，再取除以 55 的餘數。", example: "13²⁷ mod 55 = 7" },
+        { title: "實際使用", detail: "這些小數字只用來示範。正式的 RSA 加密需要安全的金鑰長度與 OAEP 填充。" },
+      ],
+    });
+  }
+  return SCRIPTED_REPLY;
+}
+
 let lastRequest = null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -94,9 +133,9 @@ const server = http.createServer(async (req, res) => {
     send({ id, object: "chat.completion.chunk", created, model, choices: [{ index: 0, delta, finish_reason }] });
 
   chunk({ role: "assistant", content: "" });
-  let reply = SCRIPTED_REPLY;
   const last = body.messages?.at(-1);
   const question = typeof last?.content === "string" ? last.content : JSON.stringify(last?.content ?? "");
+  const reply = last?.role === "tool" ? "價格是 999，這是即時報價。" : previewReply(question);
   const symbol = question.match(/\b(\d{4,6})\b/)?.[1];
   const calendar = /行程|行事曆|calendar/i.test(question);
   const tasks = /待辦|任務|todo|tasks|checklist/i.test(question);
@@ -115,7 +154,6 @@ const server = http.createServer(async (req, res) => {
     chunk({}, "tool_calls");
     return res.end("data: [DONE]\n\n");
   }
-  if (last?.role === "tool") reply = "價格是 999，這是即時報價。";
   for (let i = 0; i < reply.length; i += CHUNK) {
     if (res.destroyed) return;
     chunk({ content: reply.slice(i, i + CHUNK) });
