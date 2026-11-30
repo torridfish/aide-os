@@ -211,6 +211,13 @@ test("interrupting a reply clears its incomplete card from the stage until the n
   assert.equal(selectStage([...messages, message("a2", "assistant", "收到。")], false, "a1").summary, "收到。");
 });
 
+test("prose without a card keeps the entire reply on the stage", () => {
+  const paragraphs = ["第一段。", "第二段。", "第三段。", "第四段。"];
+  const stage = selectStage([message("a1", "assistant", paragraphs.join("\n\n"))], false);
+  assert.equal(stage.summary, paragraphs.join("\n"));
+  assert.equal(stage.card, undefined);
+});
+
 test("a text-only reply clears a stale live card", () => {
   const output = { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: null };
   const stage = selectStage([
