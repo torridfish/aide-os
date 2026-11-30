@@ -29,13 +29,10 @@ export function WeatherCard({ props }: { props: WeatherProps }) {
         <CardTitle className="text-xl">{props.city}</CardTitle>
         {cond && (
           <CardAction>
-            <div
-              aria-label={cond.label}
-              className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-secondary-foreground"
-            >
-              <Icon name={cond.icon} className="size-5 text-primary" />
-              <span className="text-xs font-medium">{cond.label}</span>
-            </div>
+            <Badge variant="secondary" className="gap-2 px-3 py-2 [&>svg]:size-5">
+              <Icon name={cond.icon} className="text-primary" />
+              {cond.label}
+            </Badge>
           </CardAction>
         )}
       </CardHeader>
@@ -74,7 +71,7 @@ export function WeatherSkeleton() {
         <Skeleton className="h-3.5 w-20" />
         <Skeleton className="h-6 w-32" />
         <CardAction>
-          <Skeleton className="h-9 w-28 rounded-xl" />
+          <Skeleton className="h-9 w-28 rounded-full" />
         </CardAction>
       </CardHeader>
       <CardContent className="flex items-end justify-between border-t border-border/70 pt-4">
