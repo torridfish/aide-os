@@ -2,7 +2,7 @@
 
 import { Chat, useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConversationPanel } from "@/components/conversation-panel";
 import { Icon } from "@/components/icons";
 import { Stage } from "@/components/stage";
@@ -36,8 +36,12 @@ export default function AssistantPage() {
   const microphoneState = voiceUnavailable ? "unavailable"
     : voice.phase === "starting" || voice.phase === "restarting" ? "waiting"
     : stageStatus.tone;
-  const microphoneAtCorner = voiceActive || busy || Boolean(stage.card || stage.liveCard || stage.summary);
+  const microphoneAtCorner = voiceActive || busy || Boolean(stage.card || stage.liveCard || stage.markdown);
   const showNotice = stageStatus.tone === "error" && !(historyOpen && error);
+  const closeHistory = useCallback(() => {
+    setHistoryOpen(false);
+    historyButtonRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const session = createVoiceLoop(window, (text) => {
@@ -57,6 +61,17 @@ export default function AssistantPage() {
     if (historyOpen) bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, historyOpen]);
 
+  useEffect(() => {
+    if (!historyOpen) return;
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      closeHistory();
+    };
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => document.removeEventListener("keydown", dismissOnEscape);
+  }, [closeHistory, historyOpen]);
+
   const cancelReply = async () => {
     if (chat.status !== "submitted" && chat.status !== "streaming") return;
     await stop();
@@ -67,11 +82,6 @@ export default function AssistantPage() {
   const stopConversation = () => {
     loop?.stop();
     void cancelReply();
-  };
-
-  const closeHistory = () => {
-    setHistoryOpen(false);
-    historyButtonRef.current?.focus();
   };
 
   return (
@@ -142,7 +152,12 @@ export default function AssistantPage() {
         aria-label={voiceActive ? `${stageStatus.label}，停止語音` : voiceUnavailable ? "麥克風不可用" : busy ? "中斷回覆並開始語音" : "開始語音"}
         aria-pressed={voiceActive}
         disabled={!loop || voiceUnavailable}
-        onClick={voiceActive ? stopConversation : async () => {
+        onClick={async () => {
+          setHistoryOpen(false);
+          if (voiceActive) {
+            stopConversation();
+            return;
+          }
           if (busy) await cancelReply();
           clearError();
           loop?.start();
@@ -152,6 +167,7 @@ export default function AssistantPage() {
           voiceUnavailable
             ? "border-border bg-card text-muted-foreground"
             : "bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(34,92,75,0.24)] hover:bg-primary/90",
+          microphoneState === "listening" && "ring-2 ring-primary ring-offset-2 ring-offset-[var(--surface-canvas)]",
         )}
       >
         {microphoneState === "listening" && (
