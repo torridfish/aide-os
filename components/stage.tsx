@@ -4,17 +4,41 @@ import { CalendarCard } from "@/components/cards/calendar-card";
 import { CardBlock } from "@/components/cards/card-block";
 import { PriceCard } from "@/components/cards/price-card";
 import type { StageContent, StageTone } from "@/lib/stage";
+import { cn } from "@/lib/utils";
 
 export const statusColors: Record<StageTone, string> = {
-  idle: "bg-[#8a938d]",
-  listening: "bg-[#258a73]",
-  waiting: "bg-[#c38b38]",
-  speaking: "bg-[#547ed8]",
-  error: "bg-[#c2554f]",
+  idle: "bg-[var(--status-idle)]",
+  listening: "bg-[var(--status-listening)]",
+  waiting: "bg-[var(--status-waiting)]",
+  speaking: "bg-[var(--status-speaking)]",
+  error: "bg-[var(--status-error)]",
 };
 
-export function Stage({ content, busy }: { content: StageContent; busy: boolean }) {
+function VoiceWave({ colorClass = "bg-white" }: { colorClass?: string }) {
+  return (
+    <span className="inline-flex h-4 items-center gap-[3px]" aria-hidden>
+      <span className={cn("aide-wave-bar h-2.5 w-[2.5px] rounded-full", colorClass)} />
+      <span className={cn("aide-wave-bar h-4 w-[2.5px] rounded-full [animation-delay:150ms]", colorClass)} />
+      <span className={cn("aide-wave-bar h-3 w-[2.5px] rounded-full [animation-delay:300ms]", colorClass)} />
+    </span>
+  );
+}
+
+export function Stage({
+  content,
+  busy,
+  tone = "idle",
+  dimmed = false,
+}: {
+  content: StageContent;
+  busy: boolean;
+  tone?: StageTone;
+  dimmed?: boolean;
+}) {
   const { card, liveCard, summary } = content;
+  const cardPending =
+    (card && card.status === "streaming") ||
+    (liveCard && liveCard.state !== "output-available" && liveCard.state !== "output-error");
   const primaryCard = liveCard
     ? liveCard.type === "price"
       ? <PriceCard state={liveCard.state} output={liveCard.output} />
@@ -22,59 +46,116 @@ export function Stage({ content, busy }: { content: StageContent; busy: boolean 
     : card
       ? <CardBlock segment={card} />
       : null;
+
+  const isListening = tone === "listening";
+  const isSpeaking = tone === "speaking";
+
   return (
     <section
       aria-label="Assistant stage"
       data-testid="voice-stage"
-      className="relative flex min-h-0 flex-1 overflow-hidden"
+      className={cn(
+        "relative flex min-h-0 flex-1 overflow-hidden transition-opacity duration-200",
+        dimmed && "opacity-35",
+      )}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-1/2 size-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#dfe9e2]/45 blur-3xl" />
-      </div>
       <div
         data-testid="voice-stage-scroll"
-        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-4 sm:px-6 lg:px-10"
+        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10"
       >
         {primaryCard ? (
-          <div className="stage-grid relative my-auto">
-            <div data-testid="stage-primary-card" className="mx-auto w-full">
+          <div className="stage-grid stage-content-wrap relative">
+            <div data-testid="stage-primary-card" className="mx-auto w-full max-w-md">
               {primaryCard}
             </div>
-            <div className="w-full">
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#758079]">In brief</p>
+            <div className="mx-auto w-full max-w-md sm:max-w-none">
+              <div className="mb-2.5 flex items-center gap-2">
+                <p className="eyebrow">
+                  {cardPending ? "Loading reply" : isSpeaking ? "Speaking" : "In brief"}
+                </p>
+                {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
+                {cardPending && (
+                  <span className="inline-block size-2 animate-pulse rounded-full bg-[var(--status-waiting)]" aria-hidden />
+                )}
+              </div>
               {summary ? (
-                <p className="line-clamp-3 whitespace-pre-line text-balance text-xl font-medium leading-snug tracking-[-0.025em] text-[#25332e] sm:text-2xl">
+                <p
+                  className={cn(
+                    "whitespace-pre-line text-pretty text-base font-medium leading-relaxed tracking-[-0.015em] text-foreground sm:text-lg",
+                    cardPending && "opacity-75",
+                  )}
+                >
                   {summary}
                 </p>
               ) : busy ? (
-                <div aria-label="Preparing summary" className="space-y-3 py-2">
-                  <div className="h-5 w-full animate-pulse rounded-full bg-[#dce2dd]" />
-                  <div className="h-5 w-4/5 animate-pulse rounded-full bg-[#dce2dd]" />
+                <div aria-label="Preparing summary" className="space-y-2.5 py-1">
+                  <div className="h-4 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
+                  <div className="h-4 w-4/5 animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
                 </div>
               ) : (
-                <p className="text-base leading-relaxed text-[#758079]">Your latest card is ready.</p>
+                <p className="text-base leading-relaxed text-muted-foreground">Your latest card is ready.</p>
               )}
             </div>
           </div>
         ) : summary ? (
-          <div className="relative my-auto max-w-3xl text-center">
-            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#758079]">In brief</p>
-            <p className="line-clamp-3 whitespace-pre-line text-balance text-2xl font-medium leading-snug tracking-[-0.03em] text-[#25332e] sm:text-3xl">
+          <div className="stage-content-wrap relative max-w-2xl text-center">
+            <div className="mb-3 inline-flex items-center justify-center gap-2">
+              <p className="eyebrow">{isSpeaking ? "Speaking" : "In brief"}</p>
+              {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
+            </div>
+            <p className="whitespace-pre-line text-pretty text-xl font-medium leading-relaxed tracking-[-0.02em] text-foreground sm:text-2xl">
               {summary}
             </p>
           </div>
         ) : (
-          <div className="relative my-auto flex max-w-lg flex-col items-center px-2 text-center">
-            <div className="relative mb-3 flex size-12 items-center justify-center" aria-hidden>
-              <div className="absolute inset-0 animate-ping rounded-full border border-[#aac8b9]/60 [animation-duration:3s]" />
-              <div className="absolute inset-1.5 rounded-full bg-[#dfeae3] shadow-[0_10px_30px_rgba(65,107,87,0.14)]" />
-              <div className="relative size-5 rounded-full bg-[#317c66] shadow-[0_0_0_5px_rgba(255,255,255,0.55)]" />
+          <div className="relative my-auto flex max-w-xl flex-col items-center px-3 text-center">
+            <div className="relative mb-5 flex size-16 items-center justify-center sm:size-[4.5rem]" aria-hidden>
+              <div
+                className={cn(
+                  "absolute inset-0 rounded-full border",
+                  isListening
+                    ? "aide-orb-ring-active border-[var(--status-listening)]/60"
+                    : "aide-orb-ring border-primary/35",
+                )}
+              />
+              <div
+                className={cn(
+                  "absolute inset-2 rounded-full transition-colors duration-200",
+                  isListening
+                    ? "bg-[#cfe7dd] shadow-[0_12px_32px_rgba(31,122,97,0.22)]"
+                    : "bg-secondary shadow-[0_10px_28px_rgba(34,92,75,0.14)]",
+                )}
+              />
+              <div
+                className={cn(
+                  "relative flex items-center justify-center rounded-full shadow-[0_0_0_5px_rgba(255,255,255,0.72)] transition-all duration-200",
+                  isListening ? "size-9 bg-[var(--status-listening)]" : "size-7 bg-primary",
+                )}
+              >
+                {isListening && <VoiceWave colorClass="bg-white" />}
+              </div>
             </div>
-            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#758079]">Your personal assistant</p>
-            <h1 className="text-balance text-xl font-medium tracking-[-0.04em] text-[#203029] sm:text-2xl">How can I help?</h1>
-            <p className="mt-2 max-w-xs text-pretty text-xs leading-relaxed text-[#69756e]">
-              Ask about the weather or request a checklist. Your conversation stays private until you open history.
+            <p className={cn("eyebrow mb-2", isListening && "text-[var(--status-listening)]")}>
+              {isListening ? "Listening now" : "Always-on assistant"}
             </p>
+            <h1 className="text-balance text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2.25rem]">
+              {isListening ? "I’m listening…" : "How can I help?"}
+            </h1>
+            <p className="mt-2.5 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+              {isListening
+                ? "Speak naturally — ask about weather, stock prices, or your schedule."
+                : "Ask about weather, stock prices, your calendar, or a checklist. History stays private until you open it."}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2 sm:hidden" aria-hidden>
+              {["Weather", "Stock price", "Calendar", "Checklist"].map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full border border-border bg-white/80 px-3 py-1 text-xs font-medium text-muted-foreground"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
           </div>
         )}
       </div>

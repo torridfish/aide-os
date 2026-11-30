@@ -72,7 +72,7 @@ try {
     await page.getByRole("button", { name: "Type a message" }).click();
     await page.getByRole("textbox", { name: "Message" }).fill("2025年1月2日起三天有什麼行程？");
     await page.getByRole("button", { name: "Send message" }).click();
-    await card.getByText("2025-01-02 起 3 天").waitFor({ timeout: 20000 });
+    await card.getByText("2025年1月2日 起 3 天").waitFor({ timeout: 20000 });
     await card.getByText("次日會議").waitFor();
     assert.match(await card.innerText(), /1月3日 上午11:00/);
     await page.locator('[data-stage-status="idle"]').waitFor();
@@ -118,12 +118,12 @@ try {
     await page.getByRole("button", { name: "Type a message" }).click();
     await page.getByRole("textbox", { name: "Message" }).fill("2025年1月2日起五天有什麼行程？");
     await page.getByRole("button", { name: "Send message" }).click();
-    await card.getByText("2025-01-02 起 5 天").waitFor({ timeout: 20000 });
+    await card.getByText("2025年1月2日 起 5 天").waitFor({ timeout: 20000 });
     await page.locator('[data-stage-status="idle"]').waitFor();
     const scrollContainer = page.getByTestId("voice-stage-scroll");
     const tallGeometry = await page.evaluate(() => {
       const scroller = document.querySelector('[data-testid="voice-stage-scroll"]')!;
-      const title = [...scroller.querySelectorAll('[data-slot="card-title"]')].find((el) => el.textContent?.includes("2025-01-02 起 5 天"))!;
+      const title = [...scroller.querySelectorAll('[data-slot="card-title"]')].find((el) => el.textContent?.includes("2025年1月2日 起 5 天"))!;
       const sRect = scroller.getBoundingClientRect();
       const tRect = title.getBoundingClientRect();
       return {

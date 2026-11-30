@@ -24,7 +24,10 @@ export default function AssistantPage() {
   const busy = status === "submitted" || status === "streaming";
   const voiceActive = voice.phase !== "idle";
   const stage = useMemo(() => selectStage(messages, busy), [messages, busy]);
-  const stageStatus = getStageStatus(voice, busy, error, loop?.unavailable);
+  const hasStageContent = Boolean(stage.card || stage.liveCard || stage.summary);
+  const stageStatus = getStageStatus(voice, busy, error, loop?.unavailable, hasStageContent);
+  const voiceUnavailable = Boolean(loop?.unavailable);
+  const showStatusDetail = stageStatus.tone === "error" || stageStatus.tone === "listening" || stageStatus.tone === "waiting" || stageStatus.tone === "speaking";
 
   useEffect(() => {
     const session = createVoiceLoop(window, (text) => sendVoiceMessage(chat, text), setVoice);
@@ -57,62 +60,85 @@ export default function AssistantPage() {
   };
 
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-[#f4f6f2] text-[#25332e]">
-      <header className="relative z-20 flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-[#285f4f] text-sm font-semibold text-white" aria-hidden>
-            a
+    <main className="aide-canvas flex h-dvh flex-col overflow-hidden text-foreground">
+      <header className="kiosk-header relative z-20 flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center gap-2.5">
+          <div
+            className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs"
+            aria-hidden
+          >
+            <Icon name="brand" className="size-4.5 stroke-[2.2]" />
           </div>
-          <div>
-            <p className="text-sm font-semibold tracking-tight">Aide OS</p>
-            <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#7b867f]">Voice assistant</p>
-          </div>
+          <p className="text-[15px] font-semibold tracking-tight text-foreground">Aide OS</p>
         </div>
 
         <div
           role="status"
           aria-live="polite"
           data-stage-status={stageStatus.tone}
-          className="flex max-w-[62%] items-center gap-3 rounded-full border border-[#dfe5df] bg-white/65 px-4 py-2 shadow-sm backdrop-blur"
+          className={cn(
+            "flex max-w-[66%] items-center gap-2.5 rounded-full border px-3.5 py-2 shadow-xs backdrop-blur transition-colors",
+            stageStatus.tone === "error"
+              ? "border-[var(--error-border)] bg-[var(--error-bg)] text-[var(--error-ink)]"
+              : "border-border bg-white/80 text-foreground",
+          )}
         >
-          <span className="relative flex size-2 shrink-0" aria-hidden>
+          <span className="relative flex size-2.5 shrink-0" aria-hidden>
             {stageStatus.tone !== "idle" && stageStatus.tone !== "error" && (
               <span className={cn("absolute inline-flex size-full animate-ping rounded-full opacity-40", statusColors[stageStatus.tone])} />
             )}
-            <span className={cn("relative inline-flex size-2 rounded-full", statusColors[stageStatus.tone])} />
+            <span className={cn("relative inline-flex size-2.5 rounded-full", statusColors[stageStatus.tone])} />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold">{stageStatus.label}</p>
-            <p className={cn(
-              "text-[11px] leading-snug text-[#758079]",
-              stageStatus.tone === "error" ? "line-clamp-2 sm:truncate" : "hidden truncate sm:block",
-            )}>
-              {stageStatus.detail}
-            </p>
+            <p className="text-xs font-semibold leading-tight">{stageStatus.label}</p>
+            {showStatusDetail && (
+              <p
+                className={cn(
+                  "text-[11px] leading-snug",
+                  stageStatus.tone === "error"
+                    ? "line-clamp-2 text-[var(--error-ink)]/85 sm:truncate"
+                    : "hidden truncate text-muted-foreground sm:block",
+                )}
+              >
+                {stageStatus.detail}
+              </p>
+            )}
           </div>
         </div>
       </header>
 
-      <Stage content={stage} busy={busy} />
+      <Stage content={stage} busy={busy} tone={stageStatus.tone} dimmed={Boolean(panel)} />
 
-      <nav aria-label="Assistant controls" className="relative z-20 flex justify-center px-3 pb-3 pt-2">
-        <div className="grid w-full max-w-md grid-cols-3 gap-2 rounded-[1.75rem] border border-[#dfe5df] bg-white/75 p-2 shadow-[0_16px_50px_rgba(40,64,52,0.08)] backdrop-blur-xl">
+      <nav
+        aria-label="Assistant controls"
+        className="kiosk-dock-wrap relative z-20 flex justify-center px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="grid w-full max-w-md grid-cols-3 gap-1.5 rounded-[1.5rem] border border-border bg-white/85 p-1.5 shadow-[0_14px_40px_rgba(28,43,37,0.09)] backdrop-blur-xl">
           <button
             type="button"
             aria-label={voiceActive ? "Stop voice" : "Start voice"}
             aria-pressed={voiceActive}
-            disabled={!loop || !!loop.unavailable || (!voiceActive && busy)}
+            disabled={!loop || voiceUnavailable || (!voiceActive && busy)}
             onClick={voiceActive ? stopConversation : () => {
               setPanel(null);
               loop?.start();
             }}
             className={cn(
-              "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-2 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66] disabled:cursor-not-allowed disabled:opacity-40",
-              voiceActive ? "bg-[#285f4f] text-white" : "text-[#4e5e55] hover:bg-[#edf1ec]",
+              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed sm:text-[13px]",
+              voiceActive
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : voiceUnavailable
+                  ? "bg-muted/60 text-muted-foreground opacity-65"
+                  : !panel
+                    ? "bg-secondary text-primary font-semibold hover:bg-accent disabled:opacity-45"
+                    : "text-foreground/80 hover:bg-muted disabled:opacity-45",
             )}
           >
-            <Icon name={voiceActive ? "stop" : "microphone"} className="size-5" />
-            {voiceActive ? "Stop voice" : "Microphone"}
+            <Icon
+              name={voiceActive ? "stop" : voiceUnavailable ? "mic-off" : "microphone"}
+              className="size-5 shrink-0"
+            />
+            <span>{voiceActive ? "Stop voice" : voiceUnavailable ? "Mic off" : "Microphone"}</span>
           </button>
           <button
             type="button"
@@ -120,12 +146,16 @@ export default function AssistantPage() {
             aria-expanded={panel === "keyboard"}
             onClick={() => setPanel((current) => current === "keyboard" ? null : "keyboard")}
             className={cn(
-              "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-2 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66]",
-              panel === "keyboard" ? "bg-[#e3ece6] text-[#285f4f]" : "text-[#4e5e55] hover:bg-[#edf1ec]",
+              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]",
+              panel === "keyboard"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : voiceUnavailable && !panel
+                  ? "bg-secondary text-primary font-semibold hover:bg-accent"
+                  : "text-foreground/80 hover:bg-muted",
             )}
           >
-            <Icon name="keyboard" className="size-5" />
-            Keyboard
+            <Icon name="keyboard" className="size-5 shrink-0" />
+            <span>Keyboard</span>
           </button>
           <button
             type="button"
@@ -133,12 +163,14 @@ export default function AssistantPage() {
             aria-expanded={panel === "history"}
             onClick={() => setPanel((current) => current === "history" ? null : "history")}
             className={cn(
-              "flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-2 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66]",
-              panel === "history" ? "bg-[#e3ece6] text-[#285f4f]" : "text-[#4e5e55] hover:bg-[#edf1ec]",
+              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]",
+              panel === "history"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-foreground/80 hover:bg-muted",
             )}
           >
-            <Icon name="history" className="size-5" />
-            History
+            <Icon name="history" className="size-5 shrink-0" />
+            <span>History</span>
           </button>
         </div>
       </nav>

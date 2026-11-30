@@ -7,13 +7,22 @@ import type { VoiceState } from "./voice/loop.ts";
 
 export type StageTone = "idle" | "listening" | "waiting" | "speaking" | "error";
 
-export function getStageStatus(voice: VoiceState, busy: boolean, error?: Error, unavailable?: string) {
+export function getStageStatus(
+  voice: VoiceState,
+  busy: boolean,
+  error?: Error,
+  unavailable?: string,
+  hasContent = false,
+) {
   const notice = error?.message ?? voice.notice;
   if (notice) return { tone: "error" as const, label: "Something went wrong", detail: notice };
   if (voice.phase === "speaking") {
     return { tone: "speaking" as const, label: "Speaking", detail: "Reading the reply aloud…" };
   }
   if (voice.phase === "thinking" || busy) {
+    if (hasContent && voice.phase !== "thinking") {
+      return { tone: "waiting" as const, label: "Updating", detail: "Loading details…" };
+    }
     return { tone: "waiting" as const, label: "Thinking", detail: "Waiting for a reply…" };
   }
   if (voice.phase === "listening" || voice.phase === "starting" || voice.phase === "restarting") {

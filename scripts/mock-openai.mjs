@@ -25,7 +25,7 @@ export const SCRIPTED_REPLY = [
   '{"city": "Tokyo", "temp": 18, "high": 22, "low": 14, "rain": 0.1, "condition": "partly-cloudy", "onclick": "alert(1)"}',
   "```",
   "",
-  "And a quick packing list:",
+  "Here is a quick packing list for Tokyo.",
   "",
   "```card:list",
   '{"title": "Bring", "items": [{"text": "Light jacket", "done": true}, "Umbrella (just in case)"]}',
