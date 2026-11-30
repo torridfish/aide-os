@@ -12,6 +12,7 @@
     "test:m2": "node --test scripts/test-m2.ts",
     "test:stage": "node --test scripts/test-stage.ts",
     "test:parser": "node scripts/test-parser.ts",
+    "test:theme": "node scripts/test-theme.ts",
     "e2e:m1": "node scripts/e2e-m1.ts",
     "test:m3": "node --test scripts/test-prices.ts scripts/test-calendar.ts scripts/test-tasks.ts",
     "live:calendar": "node scripts/live-calendar.ts",
