@@ -75,7 +75,7 @@ function CalendarErrorCard({
             <button
               type="button"
               onClick={onRetry}
-              className="shrink-0 rounded-lg border border-[var(--error-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--error-ink)] transition hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="shrink-0 rounded-lg border border-[var(--error-border)] bg-white min-h-10 px-3.5 py-2 text-sm font-semibold text-[var(--error-ink)] transition hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               再試一次
             </button>
@@ -85,6 +85,9 @@ function CalendarErrorCard({
     </Card>
   );
 }
+
+/** A six-event day must not push the card past the stage; the rest is counted. */
+const VISIBLE_EVENTS = 3;
 
 export function CalendarCard({
   state, output, onRetry,
@@ -134,7 +137,7 @@ export function CalendarCard({
       <CardContent className="border-t border-border/70 pt-4">
         {data.events.length ? (
           <ul className="space-y-3">
-            {data.events.map((event) => (
+            {data.events.slice(0, VISIBLE_EVENTS).map((event) => (
               <li
                 key={`${event.id}-${event.start}`}
                 className="border-l-2 border-primary/70 pl-3"
@@ -145,6 +148,11 @@ export function CalendarCard({
                 </CardDescription>
               </li>
             ))}
+            {data.events.length > VISIBLE_EVENTS && (
+              <li className="pl-3 text-[13px] font-medium text-muted-foreground">
+                還有 {data.events.length - VISIBLE_EVENTS} 個行程
+              </li>
+            )}
           </ul>
         ) : (
           <CardDescription>此期間沒有行程</CardDescription>

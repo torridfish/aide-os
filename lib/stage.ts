@@ -1,6 +1,8 @@
 import type { UIMessage } from "ai";
 import { splitBlocks, type Segment } from "./aide-os/split-blocks.ts";
-import { spokenCalendar } from "./live/calendar-speech.ts";
+import { calendarResult } from "./live/calendar.ts";
+import { formatTaipei, spokenCalendar } from "./live/calendar-speech.ts";
+import { priceResult } from "./live/price.ts";
 import { spokenPrice } from "./live/speech.ts";
 import { spokenText } from "./voice/spoken-text.ts";
 import type { VoiceState } from "./voice/loop.ts";
@@ -63,10 +65,35 @@ function liveCardFrom(message: UIMessage): LiveStageCard | undefined {
   return undefined;
 }
 
+/**
+ * The stage summary for live cards is display copy, not the spoken sentence:
+ * repetition of the card ("每股", full dates) read as filler on a kiosk.
+ */
+function displayPriceSummary(output: unknown): string | null {
+  const parsed = priceResult.safeParse(output);
+  if (!parsed.success) return null;
+  if (!parsed.data.ok) return `查不到 ${parsed.data.symbol} 的成交價。`;
+  const quote = parsed.data;
+  const price = `${quote.price.toLocaleString("zh-TW")} 元`;
+  const when = quote.asOf ? `${formatTaipei(quote.asOf)} 更新` : "來源未提供成交時間";
+  return `${quote.name} ${quote.symbol} 成交 ${price}，${when}。`;
+}
+
+function displayCalendarSummary(output: unknown): string | null {
+  const parsed = calendarResult.safeParse(output);
+  if (!parsed.success || !parsed.data.ok) return null;
+  const result = parsed.data;
+  if (!result.events.length) return "這段期間沒有行程。";
+  const first = result.events[0];
+  return `${result.events.length} 個行程，最早 ${first.summary} ${formatTaipei(first.start)}。`;
+}
+
 function liveSummary(card: LiveStageCard): string {
   if (card.state === "output-available") {
-    const spoken = card.type === "price" ? spokenPrice(card.output) : spokenCalendar(card.output);
-    return spoken ?? "無法取得即時資料，請稍後再試。";
+    const summary = card.type === "price"
+      ? displayPriceSummary(card.output)
+      : displayCalendarSummary(card.output);
+    return summary ?? (card.type === "price" ? "查到成交價了。" : "讀到行程了。");
   }
   if (card.state === "output-error") return "無法取得即時資料，請稍後再試。";
   return card.type === "price" ? "正在查詢成交價…" : "正在讀取行事曆…";

@@ -72,7 +72,7 @@ export function Stage({
     >
       <div
         data-testid="voice-stage-scroll"
-        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10"
+        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]"
       >
         {primaryCard ? (
           <div className="stage-grid stage-content-wrap relative">
@@ -154,7 +154,7 @@ export function Stage({
             <h1 className="text-balance text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2.25rem]">
               {isListening ? "我在聽…" : "需要我做什麼？"}
             </h1>
-            <p className="mt-2.5 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+            <p className="mt-2.5 max-w-md text-balance text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
               {isListening
                 ? "直接說出來就好：天氣、股價或今天的行程都可以問。"
                 : "可以問天氣、股價、行程或待辦。對話不會留在畫面上。"}

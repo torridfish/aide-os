@@ -167,8 +167,8 @@
   }
 
   .panel-dialog {
-    inset: auto 0.75rem 0.75rem 0.75rem;
-    max-height: min(70dvh, calc(100dvh - 10rem));
+    inset: auto 0.75rem 4.75rem 0.75rem;
+    max-height: min(70dvh, calc(100dvh - 12rem));
   }
 
   @media (orientation: landscape) and (min-width: 640px) {
@@ -184,7 +184,7 @@
 
     .panel-dialog {
       /* keep the dock reachable while a panel is open */
-      inset: 0.625rem 0.625rem 4rem auto;
+      inset: 0.625rem 0.625rem 4.75rem auto;
       width: min(26rem, calc(100vw - 1.5rem));
       height: auto;
       max-height: calc(100dvh - 4.625rem);

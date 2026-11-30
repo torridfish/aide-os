@@ -83,7 +83,7 @@ try {
     await card.getByText("TWD / 股").waitFor();
     await card.getByText("股價 · 2330").waitFor();
     await card.getByText("2025年1月2日 下午1:30").waitFor();
-    await stage.getByText(/模擬資料：台積電，代號 2330，成交價 123\.45 新台幣/).waitFor();
+    await stage.getByText("台積電 2330 成交 123.45 元，下午1:30 更新。").waitFor();
     await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
     await card.scrollIntoViewIfNeeded();
