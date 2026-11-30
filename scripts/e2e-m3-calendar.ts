@@ -4,6 +4,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { chromium } from "playwright-core";
+import { askByVoice, mockBrowserVoice, stopAfterVoiceReply } from "./browser-voice.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT = `${ROOT}.e2e`;
@@ -55,12 +56,12 @@ try {
   const browser = await chromium.launch({ executablePath: process.env.AIDE_OS_CHROMIUM || chromium.executablePath(), headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
+    await mockBrowserVoice(page);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/`);
-    await page.getByRole("button", { name: "輸入文字" }).click();
-    await page.getByRole("textbox", { name: "訊息輸入" }).fill("2025年1月2日有什麼行程？");
-    await page.getByRole("button", { name: "送出訊息" }).click();
+    await askByVoice(page, "2025年1月2日有什麼行程？");
+    await stopAfterVoiceReply(page);
     const stage = page.getByTestId("voice-stage");
     const card = stage.getByLabel("行事曆");
     await card.getByText("研究會議").waitFor({ timeout: 20000 });
@@ -69,9 +70,8 @@ try {
     assert.equal(await card.locator("time").getAttribute("datetime"), "2025-01-02T09:00:00+08:00");
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
     await page.locator('[data-stage-status="idle"]').waitFor();
-    await page.getByRole("button", { name: "輸入文字" }).click();
-    await page.getByRole("textbox", { name: "訊息輸入" }).fill("2025年1月2日起三天有什麼行程？");
-    await page.getByRole("button", { name: "送出訊息" }).click();
+    await askByVoice(page, "2025年1月2日起三天有什麼行程？");
+    await stopAfterVoiceReply(page);
     await card.getByText("2025年1月2日起 3 天").waitFor({ timeout: 20000 });
     await card.getByText("次日會議").waitFor();
     assert.match(await card.innerText(), /1月3日 上午11:00/);
@@ -115,9 +115,8 @@ try {
         body: sse,
       });
     });
-    await page.getByRole("button", { name: "輸入文字" }).click();
-    await page.getByRole("textbox", { name: "訊息輸入" }).fill("2025年1月2日起六天有什麼行程？");
-    await page.getByRole("button", { name: "送出訊息" }).click();
+    await askByVoice(page, "2025年1月2日起六天有什麼行程？");
+    await stopAfterVoiceReply(page);
     await card.getByText("2025年1月2日起 6 天").waitFor({ timeout: 20000 });
     await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await card.locator("time").count(), 2);
@@ -133,10 +132,55 @@ try {
       };
     });
     assert.ok(geometry.cardTop >= geometry.stageTop, "expected the card header to be visible");
-    assert.ok(geometry.countBottom <= geometry.stageBottom - 16, "expected the count to be above the stage fade");
+    assert.ok(geometry.countBottom <= geometry.stageBottom, "expected the count to be inside the stage");
+    assert.equal(await stage.getByRole("button", { name: "展開回覆" }).count(), 0);
     await page.screenshot({ path: `${OUT}/m3-calendar-tall-landscape.png` });
+    const cardText = await card.innerText();
+    await page.unroute("**/api/chat");
+
+    const longParagraph = "這段是模擬的長回覆，用來確認舞台在有足夠內容時允許收合。".repeat(15);
+    const listItems = Array.from({ length: 16 }, (_, index) => `確認第 ${index + 1} 項`);
+    let reply = longParagraph;
+    await page.route("**/api/chat", async (route) => {
+      const events = [
+        { type: "start" },
+        { type: "text-start", id: "long-reply" },
+        { type: "text-delta", id: "long-reply", delta: reply },
+        { type: "text-end", id: "long-reply" },
+        { type: "finish" },
+      ];
+      await route.fulfill({
+        headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" },
+        body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("") + "data: [DONE]\n\n",
+      });
+    });
+    const scroll = stage.getByTestId("voice-stage-scroll");
+    const expand = stage.getByRole("button", { name: "展開回覆" });
+    const collapse = stage.getByRole("button", { name: "收合回覆" });
+    for (const sample of [
+      longParagraph,
+      "這是完整清單。\n```card:list\n" + JSON.stringify({ title: "檢查項目", items: listItems }) + "\n```\n",
+    ]) {
+      reply = sample;
+      await askByVoice(page, "請給我詳細的回覆。");
+      await stopAfterVoiceReply(page);
+      await expand.waitFor();
+      assert.equal(await expand.getAttribute("aria-expanded"), "false");
+      assert.equal(await scroll.evaluate((el) => getComputedStyle(el).overflowY), "hidden");
+      await expand.click();
+      assert.equal(await collapse.getAttribute("aria-expanded"), "true");
+      const didScroll = await scroll.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+        return el.scrollTop > 0;
+      });
+      assert.equal(didScroll, true);
+      await collapse.click();
+      assert.equal(await scroll.evaluate((el) => el.scrollTop), 0);
+    }
+    await page.getByRole("button", { name: "開啟紀錄" }).click();
+    await history.getByText("確認第 16 項", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844 + 780x380", geometry, card: await card.innerText(), screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
+    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844 + 780x380", geometry, card: cardText, expandedReplies: 2, screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
   } finally { await browser.close(); }
 } catch (error) {
   console.error(error);
