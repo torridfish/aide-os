@@ -1,5 +1,6 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
+import { calendarTools } from "@/lib/live/calendar-tools";
 import { priceTools } from "@/lib/live/tools";
 import { buildSystemPrompt } from "@/lib/cards/prompt";
 
@@ -40,13 +41,15 @@ export async function POST(req: Request) {
     apiKey: apiKey || undefined,
   });
 
-  const tools = priceTools(process.env.MD2UI_LIVE_MODE);
+  const mode = process.env.MD2UI_LIVE_MODE;
+  const enabled = priceTools(mode) || calendarTools(mode);
+  const tools = enabled ? { ...priceTools(mode), ...calendarTools(mode) } : undefined;
   const result = streamText({
     model: provider.chatModel(model),
     tools,
     stopWhen: stepCountIs(tools ? 2 : 1),
     prepareStep: ({ stepNumber }) => stepNumber > 0 ? { toolChoice: "none" } : {},
-    system: tools ? SYSTEM_PROMPT + "\nFor TWSE price questions call getPrice. The page and speech render its checked result directly. Never guess a price or emit a price block." : SYSTEM_PROMPT,
+    system: tools ? SYSTEM_PROMPT + "\nFor TWSE price questions call getPrice. For calendar questions call getCalendar. The page and speech render checked tool results directly. Never guess data or emit a live-data block." : SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
     abortSignal: req.signal,
   });

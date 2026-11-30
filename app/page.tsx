@@ -3,6 +3,7 @@
 import { Chat, useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
+import { CalendarCard } from "@/components/cards/calendar-card";
 import { hasSuccessfulPrice } from "@/lib/live/price";
 import { PriceCard } from "@/components/cards/price-card";
 import { MessageContent } from "@/components/message-content";
@@ -84,7 +85,7 @@ export default function ChatPage() {
         {messages.map((m, mi) => {
           const isLast = mi === messages.length - 1;
           // A price turn is grounded in its tool result; model-authored numbers stay off screen.
-          const hasPrice = m.role === "assistant" && m.parts.some((part) => part.type === "tool-getPrice");
+          const hasPrice = m.role === "assistant" && m.parts.some((part) => ["tool-getPrice", "tool-getCalendar"].includes(part.type));
           return (
             <div key={m.id} className={cn("flex", m.role === "user" && "justify-end")}>
               <div
@@ -107,6 +108,8 @@ export default function ChatPage() {
                     )
                   ) : part.type === "tool-getPrice" && m.role === "assistant" ? (
                     <PriceCard key={pi} state={part.state} output={part.output} />
+                  ) : part.type === "tool-getCalendar" && m.role === "assistant" ? (
+                    <CalendarCard key={pi} state={part.state} output={part.output} />
                   ) : null,
                 )}
                 {hasSuccessfulPrice(m.parts) && <p className="text-muted-foreground text-sm">成交價已顯示於上方。</p>}
