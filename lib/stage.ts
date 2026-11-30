@@ -1,16 +1,18 @@
 import type { UIMessage } from "ai";
 import { splitBlocks, type Segment } from "./md2ui/split-blocks.ts";
+import { spokenCalendar } from "./live/calendar-speech.ts";
+import { spokenPrice } from "./live/speech.ts";
 import { spokenText } from "./voice/spoken-text.ts";
 import type { VoiceState } from "./voice/loop.ts";
 
 export type StageTone = "idle" | "listening" | "waiting" | "speaking" | "error";
 
 export function getStageStatus(voice: VoiceState, busy: boolean, error?: Error, unavailable?: string) {
+  const notice = error?.message ?? voice.notice;
+  if (notice) return { tone: "error" as const, label: "Something went wrong", detail: notice };
   if (unavailable) {
     return { tone: "idle" as const, label: "Voice unavailable", detail: unavailable };
   }
-  const notice = error?.message ?? voice.notice;
-  if (notice) return { tone: "error" as const, label: "Something went wrong", detail: notice };
   if (voice.phase === "speaking") {
     return { tone: "speaking" as const, label: "Speaking", detail: "Reading the reply aloud…" };
   }
@@ -26,13 +28,42 @@ export function getStageStatus(voice: VoiceState, busy: boolean, error?: Error, 
 }
 
 export type StageCard = Extract<Segment, { kind: "card" }>;
+export interface LiveStageCard {
+  type: "price" | "calendar";
+  state: string;
+  output?: unknown;
+}
 export interface StageContent {
   summary: string;
   card: StageCard | undefined;
+  liveCard: LiveStageCard | undefined;
 }
 
 function assistantText(message: UIMessage): string {
   return message.parts.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n");
+}
+
+function liveCardFrom(message: UIMessage): LiveStageCard | undefined {
+  for (let i = message.parts.length - 1; i >= 0; i--) {
+    const part = message.parts[i];
+    if (part.type === "tool-getPrice" || part.type === "tool-getCalendar") {
+      return {
+        type: part.type === "tool-getPrice" ? "price" : "calendar",
+        state: part.state,
+        output: part.output,
+      };
+    }
+  }
+  return undefined;
+}
+
+function liveSummary(card: LiveStageCard): string {
+  if (card.state === "output-available") {
+    const spoken = card.type === "price" ? spokenPrice(card.output) : spokenCalendar(card.output);
+    return spoken ?? "無法取得即時資料，請稍後再試。";
+  }
+  if (card.state === "output-error") return "無法取得即時資料，請稍後再試。";
+  return card.type === "price" ? "正在查詢成交價…" : "正在讀取行事曆…";
 }
 
 function isStreaming(messages: UIMessage[], index: number, busy: boolean): boolean {
@@ -48,8 +79,9 @@ function summarize(text: string): string {
 
 /**
  * Select only public stage content from the latest assistant reply.
- * When that reply contains a card, the summary is the prose that introduced
- * that card, so the stage never pairs a card with unrelated text.
+ * When that reply contains a live tool result, the stage shows that card and
+ * its spoken summary. Otherwise it pairs a markdown card with the prose that
+ * introduced it, so the stage never pairs a card with unrelated text.
  */
 export function selectStage(messages: UIMessage[], busy: boolean): StageContent {
   let latestAssistant = -1;
@@ -59,9 +91,15 @@ export function selectStage(messages: UIMessage[], busy: boolean): StageContent 
       break;
     }
   }
-  if (latestAssistant === -1) return { summary: "", card: undefined };
+  if (latestAssistant === -1) return { summary: "", card: undefined, liveCard: undefined };
 
-  const text = assistantText(messages[latestAssistant]);
+  const message = messages[latestAssistant];
+  const liveCard = liveCardFrom(message);
+  if (liveCard) {
+    return { summary: liveSummary(liveCard), card: undefined, liveCard };
+  }
+
+  const text = assistantText(message);
   const segments = splitBlocks(text, { final: !isStreaming(messages, latestAssistant, busy) });
 
   let cardIndex = -1;
@@ -88,5 +126,5 @@ export function selectStage(messages: UIMessage[], busy: boolean): StageContent 
       .join("\n");
   }
 
-  return { summary: summarize(summarySource), card };
+  return { summary: summarize(summarySource), card, liveCard: undefined };
 }

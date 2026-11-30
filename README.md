@@ -63,15 +63,15 @@ npm run e2e:m1               # mock OpenAI server → next dev → curl /api/cha
 
 ### Voice Stage preview
 
-The home screen is a landscape-first assistant stage: status on top, one primary card beside a three-line spoken summary, and microphone / keyboard / history controls at the bottom. The stage always pairs the card and summary from the same assistant reply; a text-only reply clears the stale card instead of pairing it with unrelated prose. Chat bubbles and private history render only inside the non-modal keyboard/history panel, and submitting a typed message closes the panel so the stage streams the reply.
+The home screen is a landscape-first assistant stage: status on top, one primary card beside a three-line spoken summary, and microphone / keyboard / history controls at the bottom. The stage always pairs the card and summary from the same assistant reply; a text-only reply clears the stale card instead of pairing it with unrelated prose. Live M3 tool results (`getPrice` and `getCalendar`) render their checked card and grounded spoken summary directly on stage without model-authored prose. Chat bubbles and private history render only inside the non-modal keyboard/history panel, and submitting a typed message closes the panel so the stage streams the reply.
 
 ```bash
 MOCK_PORT=4011 MOCK_DELAY_MS=180 npm run mock:openai
-MD2UI_BASE_URL=http://127.0.0.1:4011/v1 MD2UI_MODEL=mock-model npm run dev
+MD2UI_LIVE_MODE=demo MD2UI_BASE_URL=http://127.0.0.1:4011/v1 MD2UI_MODEL=mock-model npm run dev
 open http://localhost:3000
 ```
 
-Ask “Weather in Tokyo?” from the keyboard control to watch the weather card stream in, then the list card replace it. Browser evidence for this layout lives in `docs/assets/voice-stage/`, including a portrait capture.
+Ask “Weather in Tokyo?” from the keyboard control to watch the weather card stream in and the list card replace it, or ask `台積電 2330 現在多少錢？`, `0050 成交價多少？`, or `2025年1月2日起三天有什麼行程？` to exercise the live price, fallback, and calendar cards on stage. Browser evidence for this layout lives in `docs/assets/voice-stage/`, including a portrait capture.
 
 - Card registry: `components/cards/registry.tsx` (components) + `lib/cards/schemas.ts` (zod schemas, also used for the system prompt).
 - Streaming splitter: `lib/md2ui/split-blocks.ts`; resolution + fallbacks: `lib/cards/resolve.ts`, `components/cards/fallback-cards.tsx`.
