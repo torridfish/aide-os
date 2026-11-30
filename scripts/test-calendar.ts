@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calendarResult, parseCalendar } from "../lib/live/calendar.ts";
-import { calendarTools } from "../lib/live/calendar-tools.ts";
+import { calendarTools, liveDataPrompt } from "../lib/live/calendar-tools.ts";
 import { spokenCalendar } from "../lib/live/calendar-speech.ts";
 
 const raw = [{ id: "e1", summary: "研究會議", start: "2025-01-02T09:00:00+08:00", end: "2025-01-02T10:00:00+08:00" }];
@@ -17,6 +17,24 @@ test("demo cannot return events for a different date", async (t) => {
   const good = calendarResult.parse(await execute({ startDate: "2025-01-02", days: 1 }, { toolCallId: "c", messages: [] }));
   assert.equal(good.ok, true);
   assert.deepEqual(await execute({ startDate: "2025-01-03", days: 1 }, { toolCallId: "c", messages: [] }), { ok: false, demo: true });
+});
+
+test("multi-calendar events are deduplicated and sorted", () => {
+  const later = { ...raw[0], start: "2025-01-03T09:00:00+08:00", end: "2025-01-03T10:00:00+08:00" };
+  const result = parseCalendar("2025-01-02", 2, [later, raw[0], later]);
+  assert.deepEqual(result.events.map((e) => e.start), [raw[0].start, later.start]);
+});
+
+test("multi-day speech states the range and each event date", () => {
+  const data = parseCalendar("2025-01-02", 3, [{ ...raw[0], start: "2025-01-03T09:00:00+08:00", end: "2025-01-03T10:00:00+08:00" }]);
+  const spoken = spokenCalendar({ ...data, ok: true, demo: false }) ?? "";
+  assert.match(spoken, /2025年1月2日起 3 天/);
+  assert.match(spoken, /1月3日/);
+});
+
+test("prompt anchors relative dates in the current Taipei day", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-11-30T16:30:00Z") });
+  assert.match(liveDataPrompt("base"), /Current Asia\/Taipei date: 2026-12-01/);
 });
 
 test("calendar speech uses checked event count, names and source times", () => {

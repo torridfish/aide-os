@@ -65,10 +65,17 @@ try {
     await card.getByText("模擬資料", { exact: true }).waitFor();
     assert.equal(await card.locator("time").getAttribute("datetime"), "2025-01-02T09:00:00+08:00");
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
+    await page.getByRole("textbox", { name: "Message" }).fill("2025年1月2日起三天有什麼行程？");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    const range = page.getByLabel("行事曆").nth(1);
+    await range.getByText("2025-01-02 起 3 天").waitFor();
+    await range.getByText("次日會議").waitFor();
+    assert.match(await range.innerText(), /1月3日 上午11:00/);
+    await page.locator('form button[type="button"]').waitFor({ state: "hidden" });
     await page.screenshot({ path: `${OUT}/m3-calendar-mobile.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", card: await card.innerText(), screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
+    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", card: await card.first().innerText(), screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
   } finally { await browser.close(); }
 } catch (error) {
   console.error(error);

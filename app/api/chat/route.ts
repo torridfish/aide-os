@@ -1,6 +1,6 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
-import { calendarTools } from "@/lib/live/calendar-tools";
+import { calendarTools, liveDataPrompt } from "@/lib/live/calendar-tools";
 import { priceTools } from "@/lib/live/tools";
 import { buildSystemPrompt } from "@/lib/cards/prompt";
 
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     tools,
     stopWhen: stepCountIs(tools ? 2 : 1),
     prepareStep: ({ stepNumber }) => stepNumber > 0 ? { toolChoice: "none" } : {},
-    system: tools ? SYSTEM_PROMPT + "\nFor TWSE price questions call getPrice. For calendar questions call getCalendar. The page and speech render checked tool results directly. Never guess data or emit a live-data block." : SYSTEM_PROMPT,
+    system: tools ? liveDataPrompt(SYSTEM_PROMPT) : SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
     abortSignal: req.signal,
   });
