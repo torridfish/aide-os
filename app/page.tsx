@@ -58,7 +58,7 @@ export default function AssistantPage() {
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-[#f4f6f2] text-[#25332e]">
-      <header className="relative z-10 flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <header className="relative z-20 flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-xl bg-[#285f4f] text-sm font-semibold text-white" aria-hidden>
             m
@@ -73,7 +73,7 @@ export default function AssistantPage() {
           role="status"
           aria-live="polite"
           data-stage-status={stageStatus.tone}
-          className="flex max-w-[62%] items-center gap-3 rounded-full border border-[#dfe5df] bg-white/65 px-4 py-2.5 shadow-sm backdrop-blur"
+          className="flex max-w-[62%] items-center gap-3 rounded-full border border-[#dfe5df] bg-white/65 px-4 py-2 shadow-sm backdrop-blur"
         >
           <span className="relative flex size-2 shrink-0" aria-hidden>
             {stageStatus.tone !== "idle" && stageStatus.tone !== "error" && (
@@ -83,7 +83,12 @@ export default function AssistantPage() {
           </span>
           <div className="min-w-0">
             <p className="text-xs font-semibold">{stageStatus.label}</p>
-            <p className="hidden truncate text-[11px] text-[#758079] sm:block">{stageStatus.detail}</p>
+            <p className={cn(
+              "text-[11px] leading-snug text-[#758079]",
+              stageStatus.tone === "error" ? "line-clamp-2 sm:truncate" : "hidden truncate sm:block",
+            )}>
+              {stageStatus.detail}
+            </p>
           </div>
         </div>
       </header>

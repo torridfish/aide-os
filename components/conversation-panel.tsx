@@ -47,7 +47,7 @@ export function ConversationPanel({
     <dialog
       ref={dialogRef}
       aria-label={label}
-      className="fixed top-0 right-0 bottom-24 z-10 m-0 ml-auto flex h-[calc(100dvh-6rem)] max-h-[calc(100dvh-6rem)] w-full max-w-md flex-col overflow-hidden bg-[#f8f9f6] p-0 text-[#25332e] shadow-2xl"
+      className="fixed top-16 right-0 bottom-24 z-10 m-0 ml-auto flex h-[calc(100dvh-10rem)] max-h-[calc(100dvh-10rem)] w-full max-w-md flex-col overflow-hidden rounded-l-2xl border-y border-l border-[#dfe4df] bg-[#f8f9f6] p-0 text-[#25332e] shadow-2xl"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -59,22 +59,22 @@ export function ConversationPanel({
         }
       }}
     >
-      <header className="flex min-h-12 items-center justify-between border-b border-[#dfe4df] px-4 py-2">
+      <header className="flex min-h-10 items-center justify-between border-b border-[#dfe4df] px-4 py-1.5">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="text-base font-medium tracking-tight">{title}</h2>
+          <h2 className="text-sm font-medium tracking-tight">{title}</h2>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7a847e]">Your conversation</p>
         </div>
         <button
           type="button"
           aria-label="Close conversation"
           onClick={onClose}
-          className="flex size-9 items-center justify-center rounded-full text-[#66726b] transition hover:bg-[#e9ede8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66]"
+          className="flex size-8 items-center justify-center rounded-full text-[#66726b] transition hover:bg-[#e9ede8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#317c66]"
         >
           <Icon name="close" className="size-4" />
         </button>
       </header>
 
-      <section aria-label="Messages" className="flex flex-1 flex-col space-y-4 overflow-y-auto px-4 py-3" aria-live="polite">
+      <section aria-label="Messages" className="flex flex-1 flex-col space-y-3 overflow-y-auto px-4 py-2.5" aria-live="polite">
         {messages.length === 0 && (
           <div className="my-auto flex flex-col items-center text-center">
             <p className="font-medium">No messages yet</p>
@@ -120,14 +120,14 @@ export function ConversationPanel({
         <div ref={bottomRef} />
       </section>
 
-      <form onSubmit={onSubmit} className="border-t border-[#dfe4df] bg-white/70 p-2.5">
-        <div className="flex items-center gap-2 rounded-2xl border border-[#d6ded8] bg-white p-1.5 shadow-sm focus-within:border-[#76a18f] focus-within:ring-2 focus-within:ring-[#dbe9e1]">
+      <form onSubmit={onSubmit} className="border-t border-[#dfe4df] bg-white/70 p-2">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#d6ded8] bg-white p-1 shadow-sm focus-within:border-[#76a18f] focus-within:ring-2 focus-within:ring-[#dbe9e1]">
           <input
             ref={inputRef}
             value={input}
             onChange={(event) => onInput(event.target.value)}
             placeholder="Ask md2ui anything"
-            className="min-h-9 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-[#8a948e]"
+            className="min-h-8 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-[#8a948e]"
             aria-label="Message"
           />
           {busy ? (
@@ -135,7 +135,7 @@ export function ConversationPanel({
               type="button"
               onClick={onStop}
               aria-label="Stop reply"
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e9ede8] text-[#35443d] transition hover:bg-[#dce3dd]"
+              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#e9ede8] text-[#35443d] transition hover:bg-[#dce3dd]"
             >
               <Icon name="stop" className="size-4" />
             </button>
@@ -144,7 +144,7 @@ export function ConversationPanel({
               type="submit"
               aria-label="Send message"
               disabled={!input.trim()}
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#285f4f] text-white transition hover:bg-[#204e41] disabled:opacity-30"
+              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#285f4f] text-white transition hover:bg-[#204e41] disabled:opacity-30"
             >
               <Icon name="send" className="size-4" />
             </button>
