@@ -7,7 +7,7 @@ const axisFormat = new Intl.NumberFormat("zh-TW", { notation: "compact", maximum
 const shortDate = (date: string) => date.slice(5).replace("-", "/");
 
 export function CandlesCard({ props }: { props: CandlesProps }) {
-  const { title, candles } = props;
+  const { title, source, candles } = props;
   const low = Math.min(...candles.map((candle) => candle.low));
   const high = Math.max(...candles.map((candle) => candle.high));
   const y = (price: number) => high === low ? 67 : 118 - 102 * ((price - low) / (high - low));
@@ -21,7 +21,7 @@ export function CandlesCard({ props }: { props: CandlesProps }) {
       <CardHeader>
         <p className="eyebrow">K 線圖</p>
         <CardTitle className="text-xl">{title}</CardTitle>
-        <CardAction><Badge variant="secondary">非即時行情</Badge></CardAction>
+        <CardAction><Badge variant="secondary">{source === "user" ? "使用者提供" : "示意資料"}</Badge></CardAction>
       </CardHeader>
       <CardContent className="space-y-2 border-t pt-3">
         <svg viewBox="0 0 344 145" className="block w-full text-muted-foreground" role="img" aria-label={`${first.date} 至 ${last.date}的開高低收圖`}>

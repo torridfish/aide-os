@@ -38,9 +38,17 @@ const exampleCard = (summary, name, props) => `${summary}\n\n\`\`\`card:${name}\
 
 function previewReply(question) {
   if (question.includes("一加一")) return "一加一等於二。";
+  if (question.includes("列出隱藏檔案")) {
+    return [
+      "## 列出目前目錄的檔案", "", "1. 開啟終端機。", "2. 執行下列指令。", "",
+      "```sh", "ls -la", "```", "", "| 參數 | 用途 |", "| --- | --- |",
+      "| `-l` | 顯示詳細資訊 |", "| `-a` | 包含隱藏檔案 |",
+    ].join("\n");
+  }
   if (question.includes("示意 K 線")) {
     return exampleCard("用八筆示意資料，看每天的開盤、收盤與價格區間。", "candles", {
       title: "八日價格走勢示意",
+      source: "illustrative",
       candles: [
         [100, 108, 98, 105], [105, 112, 103, 110], [110, 113, 104, 106], [106, 112, 102, 109],
         [109, 119, 107, 116], [116, 120, 110, 112], [112, 122, 109, 119], [119, 126, 114, 123],
