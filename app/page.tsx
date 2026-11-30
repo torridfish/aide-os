@@ -28,13 +28,7 @@ export default function AssistantPage() {
   const busy = status === "submitted" || status === "streaming";
   const voiceActive = voice.phase !== "idle";
   const stage = useMemo(() => selectStage(messages, busy, interruptedReplyId), [messages, busy, interruptedReplyId]);
-  const hasStageContent = Boolean(stage.card || stage.liveCard || stage.summary);
-  const pendingCard = Boolean(
-    (stage.card && stage.card.status === "streaming") ||
-      (stage.liveCard && stage.liveCard.state !== "output-available" && stage.liveCard.state !== "output-error") ||
-      (busy && !hasStageContent),
-  );
-  const stageStatus = getStageStatus(voice, busy, error, loop?.unavailable, pendingCard);
+  const stageStatus = getStageStatus(voice, status, error, loop?.unavailable);
   const messageTimes = messages.map((message) => {
     if (!stamps.current.has(message.id)) stamps.current.set(message.id, Date.now());
     return stamps.current.get(message.id)!;
