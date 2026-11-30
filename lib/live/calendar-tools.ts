@@ -10,7 +10,7 @@ export function taipeiToday(date = new Date()) {
 
 export function liveDataPrompt(base: string, options: { tasks?: boolean } = {}) {
   const tasksRule = options.tasks ? " For task or todo questions call getTasks." : "";
-  return `${base}\nCurrent Asia/Taipei date: ${taipeiToday()}. Resolve relative calendar dates explicitly. For TWSE price questions call getPrice. For calendar questions call getCalendar.${tasksRule} The page and speech render checked tool results directly. Never guess data or emit a live-data block.`;
+  return `${base}\nCurrent Asia/Taipei date: ${taipeiToday()}. Resolve relative calendar dates explicitly. For the latest TWSE trade price call getPrice. The tool does not provide historical candles. For calendar questions call getCalendar.${tasksRule} The page and speech render checked tool results directly. Never guess data or emit a live-data block.`;
 }
 
 export function calendarTools(mode: string | undefined) {
