@@ -1,6 +1,8 @@
 "use client";
 
+import { CalendarCard } from "@/components/cards/calendar-card";
 import { CardBlock } from "@/components/cards/card-block";
+import { PriceCard } from "@/components/cards/price-card";
 import type { StageContent, StageTone } from "@/lib/stage";
 
 export const statusColors: Record<StageTone, string> = {
@@ -12,7 +14,14 @@ export const statusColors: Record<StageTone, string> = {
 };
 
 export function Stage({ content, busy }: { content: StageContent; busy: boolean }) {
-  const { card, summary } = content;
+  const { card, liveCard, summary } = content;
+  const primaryCard = liveCard
+    ? liveCard.type === "price"
+      ? <PriceCard state={liveCard.state} output={liveCard.output} />
+      : <CalendarCard state={liveCard.state} output={liveCard.output} />
+    : card
+      ? <CardBlock segment={card} />
+      : null;
   return (
     <section
       aria-label="Assistant stage"
@@ -22,10 +31,10 @@ export function Stage({ content, busy }: { content: StageContent; busy: boolean 
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-1/2 size-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#dfe9e2]/45 blur-3xl" />
       </div>
-      {card ? (
+      {primaryCard ? (
         <div className="stage-grid relative">
           <div data-testid="stage-primary-card" className="mx-auto w-full">
-            <CardBlock segment={card} />
+            {primaryCard}
           </div>
           <div className="w-full">
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#758079]">In brief</p>

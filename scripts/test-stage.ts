@@ -25,10 +25,9 @@ const list = [
 ].join("\n");
 
 test("an empty conversation has a quiet stage without private history", () => {
-  assert.deepEqual(selectStage([], false), { summary: "", card: undefined });
+  assert.deepEqual(selectStage([], false), { summary: "", card: undefined, liveCard: undefined });
   assert.deepEqual(selectStage([message("u1", "user", "My private question")], false), {
-    summary: "",
-    card: undefined,
+    summary: "", card: undefined, liveCard: undefined,
   });
 });
 
@@ -130,4 +129,81 @@ test("an unavailable voice browser is not an error state", () => {
   assert.deepEqual(getStageStatus({ phase: "idle" }, false, undefined, "This browser does not support voice chat."), {
     tone: "idle", label: "Voice unavailable", detail: "This browser does not support voice chat.",
   });
+});
+
+test("an error outranks an unavailable voice browser", () => {
+  assert.deepEqual(getStageStatus({ phase: "idle" }, false, new Error("Upstream unavailable"), "This browser does not support voice chat."), {
+    tone: "error", label: "Something went wrong", detail: "Upstream unavailable",
+  });
+});
+
+function assistantParts(id: string, parts: unknown[]): UIMessage {
+  return { id, role: "assistant", parts } as unknown as UIMessage;
+}
+
+test("a price tool result becomes the stage card and its grounded summary", () => {
+  const output = { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: "2025-01-02T13:30:00+08:00" };
+  const stage = selectStage([
+    message("u1", "user", "2330 的成交價？"),
+    assistantParts("a1", [
+      { type: "tool-getPrice", state: "output-available", output },
+      { type: "text", text: "價格是 999，這是即時報價。" },
+    ]),
+  ], false);
+  assert.equal(stage.liveCard?.type, "price");
+  assert.equal(stage.liveCard?.state, "output-available");
+  assert.equal(stage.card, undefined);
+  assert.equal(stage.summary, "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每股，成交時間 2025年1月2日 下午1:30。");
+  assert.ok(!stage.summary.includes("999"));
+});
+
+test("a calendar tool result becomes the stage card and its grounded summary", () => {
+  const output = {
+    ok: true, demo: true, startDate: "2025-01-02", days: 1,
+    events: [{ id: "e1", summary: "研究會議", start: "2025-01-02T09:00:00+08:00", end: "2025-01-02T10:00:00+08:00", allDay: false }],
+  };
+  const stage = selectStage([
+    message("u1", "user", "2025年1月2日有什麼行程？"),
+    assistantParts("a1", [
+      { type: "tool-getCalendar", state: "output-available", output },
+      { type: "text", text: "價格是 999，這是即時報價。" },
+    ]),
+  ], false);
+  assert.equal(stage.liveCard?.type, "calendar");
+  assert.equal(stage.liveCard?.state, "output-available");
+  assert.equal(stage.card, undefined);
+  assert.equal(stage.summary, "模擬資料：2025年1月2日有 1 個行程。研究會議，上午9:00到上午10:00。");
+  assert.ok(!stage.summary.includes("999"));
+});
+
+test("a live tool failure keeps the fallback stage card and spoken fallback", () => {
+  const failedPrice = selectStage([
+    assistantParts("a1", [{ type: "tool-getPrice", state: "output-available", output: { ok: false, symbol: "0050", demo: true } }]),
+  ], false);
+  assert.equal(failedPrice.liveCard?.type, "price");
+  assert.equal(failedPrice.summary, "無法取得 0050 的成交價，請稍後再試。");
+
+  const toolError = selectStage([
+    assistantParts("a2", [{ type: "tool-getCalendar", state: "output-error" }]),
+  ], false);
+  assert.equal(toolError.liveCard?.type, "calendar");
+  assert.equal(toolError.summary, "無法取得即時資料，請稍後再試。");
+
+  const pending = selectStage([
+    assistantParts("a3", [{ type: "tool-getPrice", state: "input-available" }]),
+  ], true);
+  assert.equal(pending.liveCard?.type, "price");
+  assert.equal(pending.summary, "正在查詢成交價…");
+});
+
+test("a text-only reply clears a stale live card", () => {
+  const output = { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: null };
+  const stage = selectStage([
+    assistantParts("a1", [{ type: "tool-getPrice", state: "output-available", output }]),
+    message("u2", "user", "謝謝"),
+    message("a2", "assistant", "不客氣。"),
+  ], false);
+  assert.equal(stage.liveCard, undefined);
+  assert.equal(stage.card, undefined);
+  assert.equal(stage.summary, "不客氣。");
 });

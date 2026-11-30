@@ -69,10 +69,12 @@ try {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/`);
+    await page.getByRole("button", { name: "Type a message" }).click();
     await page.getByRole("textbox", { name: "Message" }).fill("台積電 2330 現在多少錢？");
-    await page.getByRole("button", { name: "Send", exact: true }).click();
-    const card = page.getByLabel("成交價");
-    await card.getByText("123.45 TWD / 股").waitFor({ timeout: 3000 }).catch(async (e) => {
+    await page.getByRole("button", { name: "Send message" }).click();
+    const stage = page.getByTestId("voice-stage");
+    const card = stage.getByLabel("成交價");
+    await card.getByText("123.45 TWD / 股").waitFor({ timeout: 20000 }).catch(async (e) => {
       await page.screenshot({ path: `${OUT}/m3-price-failure.png`, fullPage: true });
       console.error(await page.locator("body").innerText());
       console.error(await card.evaluate((el) => ({ html: el.outerHTML, size: el.getBoundingClientRect().toJSON(), display: getComputedStyle(el).display, visibility: getComputedStyle(el).visibility })));
@@ -80,16 +82,25 @@ try {
     });
     await card.getByText("模擬資料 · 2330").waitFor();
     await card.getByText("2025-01-02 13:30:00+08:00").waitFor();
+    await stage.getByText(/模擬資料：台積電，代號 2330，成交價 123\.45 新台幣/).waitFor();
+    await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
-    await page.getByText("成交價已顯示於上方。").waitFor();
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}/m3-price-mobile.png`, fullPage: true });
     assert.equal(await card.getByText("123.45 TWD / 股").isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.getByRole("button", { name: "Type a message" }).click();
     await page.getByRole("textbox", { name: "Message" }).fill("0050 成交價多少？");
-    await page.getByRole("button", { name: "Send", exact: true }).click();
-    await page.getByLabel("成交價").nth(1).getByText("無法取得成交價").waitFor();
-    assert.equal(await page.getByText("成交價已顯示於上方。").count(), 1);
+    await page.getByRole("button", { name: "Send message" }).click();
+    await stage.getByLabel("成交價").getByText("無法取得成交價").waitFor({ timeout: 20000 });
+    await stage.getByText("無法取得 0050 的成交價，請稍後再試。").waitFor();
+    await page.locator('[data-stage-status="idle"]').waitFor();
+    await page.getByRole("button", { name: "Open history" }).click();
+    const history = page.locator("dialog[open]");
+    await history.getByText("成交價已顯示於上方。").waitFor();
+    assert.equal(await history.getByText("成交價已顯示於上方。").count(), 1);
+    assert.equal(await history.getByLabel("成交價").count(), 2);
+    assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, card: await card.first().innerText(), screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));
   } finally { await browser.close(); }
