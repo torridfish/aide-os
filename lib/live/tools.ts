@@ -11,7 +11,7 @@ export function priceTools(mode: string | undefined) {
     inputSchema: z.object({ symbol: symbolSchema }),
     execute: async ({ symbol }, { abortSignal }) => {
       try {
-        const data = demo ? { msgArray: [{ c: "2330", n: "台積電", z: "123.45", d: "20250102", t: "13:30:00" }] }
+        const data = demo ? { msgArray: [{ c: "2330", n: "台積電", z: "123.45", y: "121.00", d: "20250102", t: "13:30:00" }] }
           : await runHermesModule("aide_os_hermes.price", [symbol], abortSignal);
         return { ok: true as const, demo, ...parseQuote(symbol, data) };
       } catch (error) {

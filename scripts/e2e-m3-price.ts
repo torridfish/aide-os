@@ -51,7 +51,14 @@ try {
   await waitFor(`http://127.0.0.1:${appPort}/`);
   const url = `http://127.0.0.1:${appPort}/api/chat`;
   const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
-    id: "price", messages: [{ id: "u", role: "user", parts: [{ type: "text", text: "台積電 2330 現在多少錢？" }] }],
+    id: "price",
+    messages: [
+      { id: "prior-user", role: "user", parts: [{ type: "text", text: "0050 成交價多少？" }] },
+      { id: "interrupted", role: "assistant", parts: [
+        { type: "tool-getPrice", toolCallId: "aborted-price", state: "input-available", input: { symbol: "0050" } },
+      ] },
+      { id: "u", role: "user", parts: [{ type: "text", text: "台積電 2330 現在多少錢？" }] },
+    ],
   }) });
   assert.equal(response.status, 200);
   const stream = await response.text();
@@ -60,12 +67,13 @@ try {
   const input = events.find((e) => e.type === "tool-input-available");
   const output = events.find((e) => e.type === "tool-output-available");
   assert.deepEqual(input?.input, { symbol: "2330" });
-  assert.deepEqual(output?.output, { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: "2025-01-02T13:30:00+08:00" });
+  assert.deepEqual(output?.output, { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, previousClose: 121, currency: "TWD", asOf: "2025-01-02T13:30:00+08:00" });
 
   const executablePath = process.env.AIDE_OS_CHROMIUM || chromium.executablePath();
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
+    await page.clock.setFixedTime(new Date("2025-01-02T13:33:00+08:00"));
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/`);
@@ -82,7 +90,11 @@ try {
     });
     await card.getByText("TWD / 股").waitFor();
     await card.getByText("股價 · 2330").waitFor();
-    await card.getByText("2025年1月2日 下午1:30").waitFor();
+    await card.getByText("上漲 +2.45 (+2.02%)").waitFor();
+    const updated = card.locator("time");
+    await card.getByText("3 分鐘前", { exact: true }).waitFor();
+    assert.equal(await updated.getAttribute("datetime"), "2025-01-02T13:30:00+08:00");
+    assert.equal(await updated.getAttribute("title"), "2025年1月2日 下午1:30");
     await stage.getByText("台積電 2330 成交 123.45 元，下午1:30 更新。").waitFor();
     await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
@@ -93,15 +105,22 @@ try {
     await page.getByRole("button", { name: "輸入文字" }).click();
     await page.getByRole("textbox", { name: "訊息輸入" }).fill("0050 成交價多少？");
     await page.getByRole("button", { name: "送出訊息" }).click();
-    await stage.getByLabel("成交價").getByText("無法取得成交價").waitFor({ timeout: 20000 });
-    await stage.getByText("無法取得 0050 的成交價，請稍後再試。").waitFor();
+    await card.getByText("無法取得成交價").waitFor({ timeout: 20000 });
     await page.locator('[data-stage-status="idle"]').waitFor();
+    assert.equal(await stage.getByText("摘要", { exact: true }).count(), 0);
+    const retry = card.getByRole("button", { name: "再試一次" });
+    await retry.waitFor();
     await page.getByRole("button", { name: "開啟紀錄" }).click();
     const history = page.locator("dialog[open]");
     await history.getByText("成交價已顯示於上方。").waitFor();
     assert.equal(await history.getByText("成交價已顯示於上方。").count(), 1);
     assert.equal(await history.getByLabel("成交價").count(), 2);
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
+    await page.getByRole("button", { name: "關閉紀錄" }).click();
+    const retryRequest = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("/api/chat"));
+    await retry.click();
+    assert.equal((await retryRequest).postDataJSON().messages.at(-1).parts[0].text, "0050 成交價多少？");
+    await page.locator('[data-stage-status="idle"]').waitFor();
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, card: await card.first().innerText(), screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));
   } finally { await browser.close(); }
