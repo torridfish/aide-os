@@ -40,12 +40,19 @@ function formatCardEventTime(
   const endTime = formatTaipei(event.end);
   if (startDay === endDay) {
     const prefix = showStartDate ? `${taipeiMonthDay(event.start)} ` : "";
-    return `${prefix}${startTime}–${endTime}`;
+    // "上午9:00–上午10:00" repeats the meridiem; drop it when both ends share it.
+    const marker = startTime.slice(0, 2);
+    const endShort = endTime.startsWith(marker) && /^(上午|下午|中午|凌晨)$/.test(marker)
+      ? endTime.slice(2)
+      : endTime;
+    return `${prefix}${startTime}–${endShort}`;
   }
   return `${taipeiMonthDay(event.start)} ${startTime} – ${taipeiMonthDay(event.end)} ${endTime}`;
 }
 
-function CalendarErrorCard({ message, hint }: { message: string; hint: string }) {
+function CalendarErrorCard({
+  message, hint, onRetry,
+}: { message: string; hint: string; onRetry?: () => void }) {
   return (
     <Card
       data-card="calendar"
@@ -60,25 +67,38 @@ function CalendarErrorCard({ message, hint }: { message: string; hint: string })
         <CardTitle className="text-xl text-[var(--error-ink)]">{message}</CardTitle>
       </CardHeader>
       <CardContent className="border-t border-[var(--error-border)]/70 pt-3">
-        <p role="status" className="text-sm leading-relaxed text-foreground/80">
-          {hint}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" className="text-sm leading-relaxed text-foreground/80">
+            {hint}
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="shrink-0 rounded-lg border border-[var(--error-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--error-ink)] transition hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              再試一次
+            </button>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
 }
 
-export function CalendarCard({ state, output }: { state: string; output?: unknown }) {
+export function CalendarCard({
+  state, output, onRetry,
+}: { state: string; output?: unknown; onRetry?: () => void }) {
   const result = calendarResult.safeParse(output);
   if (state === "output-error") {
-    return <CalendarErrorCard message="無法讀取行事曆" hint="行事曆連線暫時失敗，請稍後再試。" />;
+    return <CalendarErrorCard message="無法讀取行事曆" hint="行事曆連線暫時失敗，請稍後再試。" onRetry={onRetry} />;
   }
   if (state !== "output-available") {
     return (
       <Card data-card="calendar" aria-busy className="w-full max-w-md" aria-label="行事曆">
         <CardHeader>
           <p className="eyebrow flex items-center gap-1.5">
-            <Icon name="calendar" className="size-3.5 text-primary" />
+            <Icon name="calendar" className="size-4 text-primary" />
             <span role="status">正在讀取行事曆…</span>
           </p>
           <Skeleton className="h-6 w-40" />
@@ -91,17 +111,17 @@ export function CalendarCard({ state, output }: { state: string; output?: unknow
     );
   }
   if (!result.success) {
-    return <CalendarErrorCard message="行事曆格式無法辨識" hint="回傳資料格式異常，請稍後再試。" />;
+    return <CalendarErrorCard message="行事曆格式無法辨識" hint="回傳資料格式異常，請稍後再試。" onRetry={onRetry} />;
   }
   const data = result.data;
   if (!data.ok) {
-    return <CalendarErrorCard message="無法讀取行事曆" hint="目前無法取得這段期間的行程，請稍後再試。" />;
+    return <CalendarErrorCard message="無法讀取行事曆" hint="目前無法取得這段期間的行程，請稍後再試。" onRetry={onRetry} />;
   }
   return (
     <Card data-card="calendar" className="w-full max-w-md" aria-label="行事曆">
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5">
-          <Icon name="calendar" className="size-3.5 text-primary" />
+          <Icon name="calendar" className="size-4 text-primary" />
           <span>行事曆 · {data.events.length} 筆</span>
         </p>
         <CardTitle className="text-xl">{formatRangeTitle(data.startDate, data.days)}</CardTitle>

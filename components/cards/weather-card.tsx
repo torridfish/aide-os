@@ -23,7 +23,7 @@ export function WeatherCard({ props }: { props: WeatherProps }) {
     <Card data-card="weather" className="w-full max-w-md">
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5">
-          <Icon name={cond?.icon ?? "weather-partly-cloudy"} className="size-3.5 text-primary" />
+          <Icon name={cond?.icon ?? "weather-partly-cloudy"} className="size-4 text-primary" />
           <span>天氣</span>
         </p>
         <CardTitle className="text-xl">{props.city}</CardTitle>
@@ -56,7 +56,7 @@ export function WeatherCard({ props }: { props: WeatherProps }) {
           )}
           {props.rain !== undefined && (
             <Badge variant="secondary" className="gap-1.5 px-2.5 py-1 text-xs font-medium tabular-nums">
-              <Icon name="droplet" className="size-3.5 text-primary" />
+              <Icon name="droplet" className="size-4 text-primary" />
               {Math.round(props.rain * 100)}% rain
             </Badge>
           )}
