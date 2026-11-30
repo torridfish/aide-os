@@ -57,8 +57,21 @@ cp .env.example .env.local   # fill MD2UI_BASE_URL / MD2UI_API_KEY / MD2UI_MODEL
 npm run dev                  # http://localhost:3000
 npm run build                # production build + typecheck
 npm run test:m2              # simulated speech events, playback, stop/restart and text fallback
+npm run test:stage           # Stage content/status selection: one card, 3-line summary, no private history
 npm run e2e:m1               # mock OpenAI server → next dev → curl /api/chat, asserts streaming + card hydration
 ```
+
+### Voice Stage preview
+
+The home screen is a landscape-first assistant stage: status on top, one primary card beside a three-line spoken summary, and microphone / keyboard / history controls at the bottom. Chat bubbles and private history render only inside the keyboard/history panel.
+
+```bash
+MOCK_PORT=4011 MOCK_DELAY_MS=180 npm run mock:openai
+MD2UI_BASE_URL=http://127.0.0.1:4011/v1 MD2UI_MODEL=mock-model npm run dev
+open http://localhost:3000
+```
+
+Ask “Weather in Tokyo?” from the keyboard control to watch the weather card stream in, then the list card replace it. Browser evidence for this layout lives in `docs/assets/voice-stage/`.
 
 - Card registry: `components/cards/registry.tsx` (components) + `lib/cards/schemas.ts` (zod schemas, also used for the system prompt).
 - Streaming splitter: `lib/md2ui/split-blocks.ts`; resolution + fallbacks: `lib/cards/resolve.ts`, `components/cards/fallback-cards.tsx`.
