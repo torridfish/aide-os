@@ -159,7 +159,7 @@ test("a price tool result becomes the stage card and its grounded summary", () =
   assert.equal(stage.liveCard?.type, "price");
   assert.equal(stage.liveCard?.state, "output-available");
   assert.equal(stage.card, undefined);
-  assert.equal(stage.summary, "台積電 2330 成交 123.45 元，下午1:30 更新。");
+  assert.equal(stage.summary, "台積電 2330 成交 123.45 元。");
   assert.ok(!stage.summary.includes("999"));
 });
 

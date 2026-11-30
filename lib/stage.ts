@@ -75,8 +75,7 @@ function displayPriceSummary(output: unknown): string {
   if (!parsed.success || !parsed.data.ok) return "";
   const quote = parsed.data;
   const price = `${quote.price.toLocaleString("zh-TW")} 元`;
-  const when = quote.asOf ? `${formatTaipei(quote.asOf)} 更新` : "來源未提供成交時間";
-  return `${quote.name} ${quote.symbol} 成交 ${price}，${when}。`;
+  return `${quote.name} ${quote.symbol} 成交 ${price}。`;
 }
 
 function displayCalendarSummary(output: unknown): string {
