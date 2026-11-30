@@ -82,6 +82,8 @@ export default function ChatPage() {
         )}
         {messages.map((m, mi) => {
           const isLast = mi === messages.length - 1;
+          // A price turn is grounded in its tool result; model-authored numbers stay off screen.
+          const hasPrice = m.role === "assistant" && m.parts.some((part) => part.type === "tool-getPrice");
           return (
             <div key={m.id} className={cn("flex", m.role === "user" && "justify-end")}>
               <div
@@ -90,7 +92,7 @@ export default function ChatPage() {
                 )}
               >
                 {m.parts.map((part, pi) =>
-                  part.type === "text" ? (
+                  part.type === "text" && !hasPrice ? (
                     m.role === "user" ? (
                       <p key={pi} className="whitespace-pre-wrap">
                         {part.text}
@@ -106,6 +108,7 @@ export default function ChatPage() {
                     <PriceCard key={pi} state={part.state} output={part.output} />
                   ) : null,
                 )}
+                {hasPrice && <p className="text-muted-foreground text-sm">成交價已顯示於上方。</p>}
               </div>
             </div>
           );

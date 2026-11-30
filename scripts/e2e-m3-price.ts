@@ -72,7 +72,7 @@ try {
     await page.getByRole("textbox", { name: "Message" }).fill("台積電 2330 現在多少錢？");
     await page.getByRole("button", { name: "Send", exact: true }).click();
     const card = page.getByLabel("成交價");
-    await card.getByText("123.45 TWD / 交易單位").waitFor({ timeout: 3000 }).catch(async (e) => {
+    await card.getByText("123.45 TWD / 股").waitFor({ timeout: 3000 }).catch(async (e) => {
       await page.screenshot({ path: `${OUT}/m3-price-failure.png`, fullPage: true });
       console.error(await page.locator("body").innerText());
       console.error(await card.evaluate((el) => ({ html: el.outerHTML, size: el.getBoundingClientRect().toJSON(), display: getComputedStyle(el).display, visibility: getComputedStyle(el).visibility })));
@@ -80,10 +80,11 @@ try {
     });
     await card.getByText("模擬資料 · 2330").waitFor();
     await card.getByText("2025-01-02 13:30:00+08:00").waitFor();
-    await page.getByText("查詢結果已顯示。").waitFor();
+    assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
+    await page.getByText("成交價已顯示於上方。").waitFor();
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}/m3-price-mobile.png`, fullPage: true });
-    assert.equal(await card.getByText("123.45 TWD / 交易單位").isVisible(), true);
+    assert.equal(await card.getByText("123.45 TWD / 股").isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, card: await card.innerText(), screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));

@@ -21,7 +21,7 @@ export function priceTools(mode: string | undefined) {
           data = { msgArray: [{ c: "2330", n: "台積電", z: "123.45", d: "20250102", t: "13:30:00" }] };
         } else {
           const hermes = process.env.MD2UI_HERMES_BIN || "hermes";
-          const resolved = await run(hermes, ["--print-runtime-command", "--module", "scripts.hermes_price", symbol], {
+          const resolved = await run(hermes, ["--print-runtime-command", "--module", "md2ui_hermes.price", symbol], {
             cwd: ROOT, timeout: 10000, maxBuffer: 65536, signal: abortSignal,
           });
           const [command, ...args] = JSON.parse(resolved.stdout) as string[];

@@ -46,7 +46,7 @@ test("voice reads the price tool output instead of contradictory model prose", a
       controller.close();
     } }),
   } });
-  assert.equal(await sendVoiceMessage(chat, "Price?"), "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每交易單位，成交時間 2025-01-02T13:30:00+08:00。");
+  assert.equal(await sendVoiceMessage(chat, "Price?"), "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每股，成交時間 2025年1月2日 下午1:30。");
 });
 
 function fixture(overrides: Partial<VoiceWindow> = {}) {

@@ -103,7 +103,7 @@ const server = http.createServer(async (req, res) => {
     chunk({}, "tool_calls");
     return res.end("data: [DONE]\n\n");
   }
-  if (last?.role === "tool") reply = "查詢結果已顯示。";
+  if (last?.role === "tool") reply = "價格是 999，這是即時報價。";
   for (let i = 0; i < reply.length; i += CHUNK) {
     if (res.destroyed) return;
     chunk({ content: reply.slice(i, i + CHUNK) });
