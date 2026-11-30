@@ -1,114 +1,160 @@
 # Aide OS
 
-Voice-first personal assistant that turns answers into **live UI cards**: the agent streams **markdown + typed card blocks**, and the renderer draws **live components**. Built for a landscape-first assistant stage that doubles as an always-on personal display (kiosk on a spare Android phone).
+> **Development status:** Aide OS is in active development. Features and interfaces may change.
 
-Idea lineage: [md2s](https://github.com/torridfish/md2s) proved "LLMs already write markdown, so agents can draft decks". Aide OS applies the same philosophy to an assistant surface: the agent streams plain markdown for prose, and emits **whitelisted fenced blocks** for anything that deserves a real component. No model-authored HTML ever reaches the DOM.
+Aide OS is a voice-first assistant interface. It streams model replies as Markdown and validated UI cards. The landscape-first stage also works on a phone.
 
-## Core contract
+## Screenshots
 
-```
-Prose streams as normal markdown.
+The images below show the current interface. An updated interactive preview will be added in a later pull request.
 
-A card is a fenced block whose info string starts with `card:`:
+<details>
+<summary>View screenshots</summary>
+
+![Landscape idle screen](docs/assets/voice-only-stage/idle.png)
+
+![Portrait idle screen](docs/assets/voice-only-stage/portrait-idle.png)
+
+![Weather card](docs/assets/voice-only-stage/weather.png)
+
+![Price card](docs/assets/voice-only-stage/price.png)
+
+</details>
+
+The browser sends chat requests to a Next.js route. The route forwards each request to a server-configured OpenAI-compatible model endpoint. The browser uses Web Speech APIs for speech input and output when the browser supports them.
+
+## Features
+
+- Voice conversation with streaming replies and a conversation history panel.
+- Markdown replies and typed cards for weather, lists, recipes, explanations, and illustrative candlestick charts.
+- Read-only live tools for TWSE prices and Google Calendar through Hermes.
+- An optional Outline checklist reader through a local Magpie MCP hub. The task card currently runs on the `/tasks-preview` test page.
+- Responsive stage layout for phone portrait and landscape displays.
+
+## Card format and safety
+
+The model can return Markdown prose and fenced blocks that start with `card:`. For example:
+
+````markdown
+Tokyo is mild today.
 
 ```card:weather
-{"city": "Tokyo", "temp": 18, "high": 22, "low": 14, "rain": 0.1}
+{"city":"Tokyo","temp":18,"high":22,"low":14,"rain":0.1}
 ```
-```
+````
 
-- Renderer parses the block, looks up `card:weather` in a **component registry**, renders a React component with typed props.
-- Unknown `card:*` type → render the JSON in a generic fallback card (never silently dropped).
-- Invalid JSON → render the raw text with an error badge. Never crash the stream.
-- Blocks stream in like any other token: skeleton first, hydrate when the closing fence arrives.
+The renderer uses a component registry and a Zod schema for each supported card. Unknown card types and invalid data use fallback views. The renderer does not execute model-authored HTML. Remote images are disabled unless their host is added to an explicit allowlist.
 
-## Security rules (non-negotiable)
+## Requirements
 
-- No `dangerouslySetInnerHTML` for model output. Markdown renderer must not allow raw HTML.
-- Only block types present in the registry render as components; everything else falls back.
-- No remote image loading from model-provided URLs without an allowlist.
-- The model can never choose arbitrary props beyond the component's zod schema.
+- Node.js 22.18 or later. CI tests Node.js 22.18.0.
+- npm.
+- Python 3 for the M3 unit tests.
+- A Chromium-based browser with Web Speech API support for voice input and output. The main stage accepts voice input only. Browser support varies. Use HTTPS on a phone because microphone access requires a secure context.
+- Chromium for the browser end-to-end tests.
 
-## Architecture
+## Quick start with mock data
 
-- **Frontend**: Next.js (App Router) + Vercel AI SDK 5 (`useChat`), shadcn/ui for component library.
-- **Backend**: thin route handler proxying to an **OpenAI-compatible endpoint** (Hermes `hermes proxy` or api_server). API keys only on the server.
-- **Cards**: registry maps `card:<name>` → { zod schema, React component, skeleton }. Start with: `weather`, `calendar`, `list`, `countdown`, `chart`, `progress`. Extend freely.
-- **Voice (M2)**: browser Web Speech recognition and synthesis use the browser language. Each completed voice turn goes through the same streaming chat as typed input.
-- **Kiosk (M4)**: full-screen layout, always-on display profile for a spare Android phone in a browser.
+This setup uses a local mock model and fixed demo data. It does not need API credentials or external data services.
 
-## Milestones
+1. Install dependencies and create a local environment file:
 
-- **M1 — talk**: streaming chat against a real OpenAI-compatible endpoint, markdown renderer, `card:weather` + `card:list` working end-to-end with streamed blocks.
-- **M2 — hear**: Web Speech STT + TTS reply; hands-free loop.
-- **M3 — live**: cards fed by agent tool calls (calendar, tasks, prices) via Hermes; conversation decides what to show.
-- **M4 — live with it**: kiosk mode on the old phone, always-on, wake word via browser or HA satellite.
+   ```bash
+   npm ci
+   cp .env.example .env.local
+   ```
 
-## Dev workflow
+2. Set these values in `.env.local`:
 
-- Main repo lives under `torridfish/aide-os`.
-- UI polish runs the **design-grind** loop: capture states → parallel reviewer agents score (typography, hierarchy, spacing, contrast, consistency, clarity, overall) → implement → recapture until 9/10.
-- Every session works inside T3 Code (`t3`) so progress is visible to the user from a browser.
+   ```dotenv
+   AIDE_OS_BASE_URL=http://127.0.0.1:4010/v1
+   AIDE_OS_API_KEY=
+   AIDE_OS_MODEL=mock-model
+   AIDE_OS_LIVE_MODE=demo
+   ```
 
-## Running
+3. Start the mock model in one terminal:
+
+   ```bash
+   npm run mock:openai
+   ```
+
+4. Start the app in another terminal:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open <http://localhost:3000>. Select the microphone and ask a question.
+
+Try `Weather in Tokyo?` for weather and list cards. The mock returns the same Chinese weather and list reply for other questions that do not match a fixture. Try `台積電 2330 現在多少錢？` for a demo price card. Try `2025年1月2日起三天有什麼行程？` for demo calendar events. Try `蔥花炒蛋`, `RSA`, or `示意 K 線` for recipe, explainer, or illustrative candlestick cards. Demo results are fixed fixtures, not current data.
+
+To try the task card, add `AIDE_OS_ENABLE_TASKS=1` to `.env.local`. Open <http://localhost:3000/tasks-preview> and ask `我的待辦有哪些？`.
+
+## Live service setup
+
+The model endpoint settings are `AIDE_OS_BASE_URL`, `AIDE_OS_API_KEY`, and `AIDE_OS_MODEL`. The API key stays on the server. Do not expose it through browser code or client-side environment variables.
+
+Set `AIDE_OS_LIVE_MODE=hermes` to enable live integrations. The server runs Python modules from `aide_os_hermes/` through the Hermes runtime. It needs a Hermes CLI that supports `--print-runtime-command` and the relevant configured tools:
+
+- The price tool reads the latest TWSE trade for a listed stock or ETF. It does not provide real-time streaming prices or OTC prices.
+- The calendar tool uses the Hermes `google-workspace` wrapper. It performs read-only calendar queries. A wrapper limitation can prevent detection of a short page that omitted later events.
+- The task reader needs `AIDE_OS_ENABLE_TASKS=1` and a local Magpie MCP hub with Outline access. It only reads documents. `AIDE_OS_TASKS_DOCUMENT` can select a document by ID or URL. Without this setting, the reader selects a recently updated document that matches `待辦`.
+
+See `.env.example` for optional settings such as the Hermes executable path, calendar IDs, and Magpie hub URL. The task card is available on `/tasks-preview` for testing. The main assistant page does not currently display task results.
+
+### Security and privacy
+
+The app has no authentication. Anyone who can reach the app server can send chat requests. Do not expose a server with live integrations to an untrusted network.
+
+Live integrations can return private calendar events and Outline tasks to the person who sends a request. Chat messages also go to the model endpoint that you configure. Browser speech recognition can process microphone audio through the browser's speech service. Chromium-based browsers process speech recognition through a remote service. Use trusted services and networks. Do not enter sensitive data unless you accept those data flows.
+
+## Tests and build
+
+Run the checks locally with Node.js 22.18 or later:
 
 ```bash
-npm install
-cp .env.example .env.local   # fill AIDE_OS_BASE_URL / AIDE_OS_API_KEY / AIDE_OS_MODEL
-npm run dev                  # http://localhost:3000
-npm run build                # production build + typecheck
-npm run test:m2              # simulated speech events, playback, stop/restart and text fallback
-npm run test:stage           # Stage content/status selection: one card, 3-line summary, no private history
-npm run e2e:m1               # mock OpenAI server → next dev → curl /api/chat, asserts streaming + card hydration
+npm run typecheck
+npm run test:parser
+npm run test:m2
+npm run test:stage
+npm run test:m3
+npm run build
 ```
 
-### Voice Stage preview
-
-The home screen is a landscape-first assistant stage: status on top, one primary card beside a three-line spoken summary, and microphone / keyboard / history controls at the bottom. The stage always pairs the card and summary from the same assistant reply; a text-only reply clears the stale card instead of pairing it with unrelated prose. Live M3 tool results (`getPrice` and `getCalendar`) render their checked card and grounded spoken summary directly on stage without model-authored prose. Chat bubbles and private history render only inside the non-modal keyboard/history panel, and submitting a typed message closes the panel so the stage streams the reply.
+The browser tests use the mock model and demo fixtures. Install Chromium with Playwright, then run the end-to-end tests one at a time:
 
 ```bash
-MOCK_PORT=4011 MOCK_DELAY_MS=180 npm run mock:openai
-AIDE_OS_LIVE_MODE=demo AIDE_OS_BASE_URL=http://127.0.0.1:4011/v1 AIDE_OS_MODEL=mock-model npm run dev
-open http://localhost:3000
+# Linux: install Chromium and its system libraries (requires sudo privileges)
+npx playwright-core install --with-deps chromium
+# macOS or Windows: install Chromium only
+# npx playwright-core install chromium
+npm run e2e:m1
+npm run e2e:m3:price
+npm run e2e:m3:calendar
+npm run e2e:m3:tasks
 ```
 
-Ask “Weather in Tokyo?” from the keyboard control to watch the weather card stream in and the list card replace it, or ask `台積電 2330 現在多少錢？`, `0050 成交價多少？`, or `2025年1月2日起三天有什麼行程？` to exercise the live price, fallback, and calendar cards on stage. Browser evidence for this layout lives in `docs/assets/voice-stage/`, including a portrait capture.
+Stop `npm run dev` before you run the E2E scripts. Each script starts local servers and uses the shared `.next` directory, so run the scripts sequentially. The price, calendar, and tasks scripts set demo mode. Unset `AIDE_OS_LIVE_MODE` in your shell and remove it from `.env.local` before you run `e2e:m1`, or the test can enable live tools. The scripts need no secrets. Browser speech is mocked in these tests. Test microphone and speaker behavior on a real device before release.
 
-- Card registry: `components/cards/registry.tsx` (components) + `lib/cards/schemas.ts` (zod schemas, also used for the system prompt).
-- Streaming splitter: `lib/aide-os/split-blocks.ts`; resolution + fallbacks: `lib/cards/resolve.ts`, `components/cards/fallback-cards.tsx`.
-- Mock upstream: `scripts/mock-openai.mjs` (`npm run mock:openai`).
+## Continuous integration
 
-### Security note
+GitHub Actions runs on pull requests and pushes to `main` or `ci/**` branches. It installs dependencies with `npm ci`, then runs type checking, unit tests, a production build, and the mock browser tests. The E2E tests run sequentially. CI does not run the `live:*` scripts. It uploads E2E logs and screenshots as an artifact when files exist.
 
-`AIDE_OS_LIVE_MODE=hermes` exposes your real TWSE, Google Calendar, and Outline checklist data to anyone who can reach the Next.js server. The app has no authentication yet, so run it only on a trusted private network or add authentication before exposing it publicly.
+See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the workflow.
 
-### M3 read-only prices
+## Project structure
 
-Set `AIDE_OS_LIVE_MODE=hermes` to enable `getPrice`. It asks the installed Hermes CLI for its fully bootstrapped runtime, then calls Hermes `tools.terminal_tool.terminal_tool` to read TWSE-listed stock and ETF prices. Only the symbol is an argument; the public HTTPS endpoint is fixed. Unset mode disables live tools. OTC securities are not supported.
+- `app/api/chat/route.ts`: server-side model proxy and tool setup.
+- `app/page.tsx`: main voice stage.
+- `components/cards/registry.tsx`: card component registry.
+- `lib/cards/schemas.ts`: card data schemas and model prompt examples.
+- `lib/aide-os/split-blocks.ts`: streaming Markdown and card parser.
+- `lib/cards/resolve.ts`: card validation and fallback selection.
+- `lib/live/`: price, calendar, and task integrations.
+- `aide_os_hermes/`: Python helpers for live price, calendar, and task reads. Hermes runs these modules.
+- `scripts/mock-openai.mjs`: local mock model for development and tests.
 
-- `npm run live:price` performs an actual, unmocked Hermes + TWSE lookup for 2330. It prints the returned instrument, last trade, TWD and source time. `hermes` must be on the server's PATH, or set `AIDE_OS_HERMES_BIN` to its absolute path. Lookup failures are logged on the server.
-- `npm run test:m3` runs deterministic parsing, demo mismatch, failure and voice-summary tests.
-- `npm run e2e:m3:price` starts an isolated mock model and demo fixture, then checks the streaming tool events and a 390x844 Chromium page. Demo cards and speech are explicitly labelled. Install a browser with `npx playwright-core install chromium`, or set `AIDE_OS_CHROMIUM` to a Chromium executable. This host's headless browser may also need its shared libraries and fonts (see the test log).
-- Price turns show the checked card rather than model prose; ask unrelated follow-up questions in a separate message.
-- Try `台積電 2330 現在多少錢？` or `0050 成交價多少？`. The card shows TWD per share (one beneficiary unit for an ETF, not a 1,000-share board lot), with the instrument and source timestamp. The page and voice use checked tool output, never the model's numeric prose. These are the latest trades returned by TWSE, not real-time exchange streaming.
+## License
 
-### M3 read-only calendar
-
-`getCalendar` uses the installed Hermes `google-workspace` wrapper through Hermes `terminal_tool`, with only `calendar list` (no writes). `AIDE_OS_CALENDAR_IDS` accepts up to five comma-separated calendar IDs and defaults to `primary`; each range uses explicit Asia/Taipei bounds. The prompt includes the current Taipei date for relative dates. Cards and speech identify multi-day ranges and event dates. Reads fail rather than truncate above 100 events per calendar (500 total); duplicate events are removed and sorted by instant. The installed wrapper drops Google pagination tokens, so a rare short page cannot be distinguished; that is documented here as a known limitation. Event labels include their own Taipei dates whenever an event starts or ends outside the requested day, including all-day ranges and overnight events.
-
-- `npm run live:calendar` performs a real Google Calendar read. On this host it currently fails at OAuth refresh with `invalid_scope`; reauthorization is required, so real calendar data is not claimed as verified. The tool returns an unavailable result rather than a false empty schedule.
-- `npm run e2e:m3:calendar` uses a separate mock model and clearly labelled demo event. Try `2025年1月2日有什麼行程？` for reproducible acceptance, or `今天有什麼行程？` with real Google authorization.
-
-### M3 read-only tasks
-
-`getTasks` reads Markdown checklists from Outline via the local Magpie MCP hub (`outline-personal__search_documents` and `outline-personal__read_document`, read-only with zero model-controlled arguments). Set `AIDE_OS_ENABLE_TASKS=1` alongside `AIDE_OS_LIVE_MODE=hermes` (or `demo`) to expose `getTasks` on `/api/chat`; it stays off by default until `TasksCard` is mounted in `app/page.tsx` by the voice-stage UI branch, preventing ungrounded model prose from rendering on the main page without a card. Set `AIDE_OS_TASKS_DOCUMENT` to pin an Outline document ID or URL; when unset, it finds the most recently updated document matching `待辦`. Long documents paginate up to 10 pages and fail closed if still truncated or above 200 checklist items. Fenced code blocks are skipped during checklist parsing. Cards and voice summaries use only validated tool output.
-
-- `npm run live:tasks` runs an actual, unmocked Outline checklist read through `aide_os_hermes.tasks`.
-- `npm run e2e:m3:tasks` runs an isolated mock-model and demo-fixture browser acceptance test on `/tasks-preview` (a standalone harness route so `app/page.tsx` layout integration stays conflict-free with the voice-stage UI branch), covering both success and failure states.
-- `AIDE_OS_MAGPIE_HUB` optionally overrides the local Magpie MCP hub URL (loopback `http`/`https` only: `127.0.0.1`, `localhost`, or `::1`; default `http://127.0.0.1:3425/mcp/magpie/hub`). `MAGPIE_API_KEY` is read from the environment or `$HERMES_HOME/.env`.
-
-### Android voice acceptance
-
-1. Open the running app in Android Chrome over trusted HTTPS. Tap **Start voice**, allow microphone access and wait for **Listening…**.
-2. With the phone speaker on, ask for a weather card and a one-sentence summary. Check that one user message appears, the card renders during the stream, and the phone reads only the summary.
-3. Wait for **Listening…** again. Ask a follow-up without touching the phone and check the chat for duplicate turns or captured speaker audio.
-4. Tap **Stop voice** during playback. Confirm audio stops, the microphone stays off and a typed message works. Block microphone access in site settings and start voice again to check the permission message and typed fallback.
+The project owner has not selected a license. Do not assume permission to use, modify, or distribute this project.
