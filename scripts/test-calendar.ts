@@ -31,6 +31,7 @@ test("spanning and overnight events speak their own dates", () => {
   assert.equal(label({ allDay: true, start: "2025-01-01", end: "2025-01-06" }), "2025年1月1日到2025年1月5日整日");
   assert.match(label({ allDay: false, start: "2025-01-03T23:00:00+08:00", end: "2025-01-04T01:00:00+08:00" }), /凌晨1:00$/);
   assert.equal(label({ allDay: false, start: "2025-01-03T10:00:00+08:00", end: "2025-01-03T11:00:00+08:00" }), "上午10:00到上午11:00");
+  assert.equal(eventTimeLabel({ allDay: true, start: "2025-01-03", end: "2025-01-05" }, "2025-01-03", 1), "2025年1月3日到2025年1月4日整日");
 });
 
 test("multi-day speech states the range and each event date", () => {

@@ -15,7 +15,7 @@ export function eventTimeLabel(event: { allDay: boolean; start: string; end: str
   const show = (iso: string) => days > 1 || date(iso) !== startDate;
   if (event.allDay) {
     const last = formatTaipei(new Date(Date.parse(event.end) - 86_400_000).toISOString(), true);
-    if (show(event.start) && last !== formatTaipei(event.start, true)) return `${formatTaipei(event.start, true)}到${last}整日`;
+    if ((show(event.start) || last !== formatTaipei(event.start, true)) && last !== formatTaipei(event.start, true)) return `${formatTaipei(event.start, true)}到${last}整日`;
     return show(event.start) ? `${formatTaipei(event.start, true)}整日` : "整日";
   }
   return `${formatEventTime(event.start, show(event.start))}到${formatEventTime(event.end, show(event.end))}`;
