@@ -94,7 +94,7 @@ export function Stage({
               {summary ? (
                 <p
                   className={cn(
-                    "whitespace-pre-line text-pretty text-base font-normal leading-relaxed text-foreground sm:text-lg [word-break:keep-all] [overflow-wrap:anywhere]",
+                    "whitespace-pre-line text-pretty text-base font-normal leading-relaxed text-foreground sm:text-lg",
                     cardPending && "opacity-75",
                   )}
                 >
@@ -116,7 +116,7 @@ export function Stage({
               <p className="eyebrow">{isSpeaking ? "朗讀中" : "摘要"}</p>
               {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
             </div>
-            <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl [word-break:keep-all] [overflow-wrap:anywhere]">
+            <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl">
               {summary}
             </p>
           </div>
@@ -157,10 +157,10 @@ export function Stage({
             <p className="mt-2.5 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
               {isListening
                 ? "直接說出來就好：天氣、股價或今天的行程都可以問。"
-                : "可以問天氣、股價、行程或待辦；對話只在你打開紀錄時出現。"}
+                : "可以問天氣、股價、行程或待辦。對話不會留在畫面上。"}
             </p>
             {onPrompt && (
-              <div className="mt-6 grid w-full max-w-xs grid-cols-2 gap-2 sm:max-w-sm">
+              <div className="mt-6 grid w-full max-w-xs grid-cols-2 gap-2 sm:max-w-md sm:grid-cols-4">
                 {SUGGESTIONS.map(({ label, prompt }) => (
                   <button
                     key={label}

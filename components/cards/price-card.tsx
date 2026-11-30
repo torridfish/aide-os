@@ -24,8 +24,8 @@ function PriceErrorCard({
       className="w-full max-w-md border-[var(--error-border)] bg-[var(--error-bg)]"
     >
       <CardHeader>
-        <p className="eyebrow flex items-center gap-1.5 text-[var(--error-ink)]">
-          <Icon name="alert" className="size-3.5" />
+        <p className="eyebrow flex items-center gap-1.5 text-muted-foreground">
+          <Icon name="alert" className="size-4 text-[var(--error-ink)]" />
           <span>{symbol ? `報價查詢失敗 · ${symbol}` : "報價查詢失敗"}</span>
         </p>
         <CardTitle className="text-xl text-[var(--error-ink)]">{message}</CardTitle>

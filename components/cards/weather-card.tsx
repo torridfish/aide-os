@@ -49,15 +49,15 @@ export function WeatherCard({ props }: { props: WeatherProps }) {
         <div className="flex flex-col items-end gap-2">
           {(props.high !== undefined || props.low !== undefined) && (
             <span className="text-sm font-medium tabular-nums text-muted-foreground">
-              {props.high !== undefined && <>H {fmt(props.high)}</>}
+              {props.high !== undefined && <>高 {fmt(props.high)}</>}
               {props.high !== undefined && props.low !== undefined && " · "}
-              {props.low !== undefined && <>L {fmt(props.low)}</>}
+              {props.low !== undefined && <>低 {fmt(props.low)}</>}
             </span>
           )}
           {props.rain !== undefined && (
             <Badge variant="secondary" className="gap-1.5 px-2.5 py-1 text-xs font-medium tabular-nums">
               <Icon name="droplet" className="size-4 text-primary" />
-              {Math.round(props.rain * 100)}% rain
+              {Math.round(props.rain * 100)}% 降雨
             </Badge>
           )}
         </div>
