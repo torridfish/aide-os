@@ -15,7 +15,7 @@ const DEMO_FEED = {
   ].join("\n"),
 };
 
-export function taskTools(mode: string | undefined, enabled = process.env.MD2UI_ENABLE_TASKS === "1") {
+export function taskTools(mode: string | undefined, enabled = process.env.AIDE_OS_ENABLE_TASKS === "1") {
   if (!enabled || (mode !== "hermes" && mode !== "demo")) return undefined;
   const demo = mode === "demo";
   return {
@@ -24,10 +24,10 @@ export function taskTools(mode: string | undefined, enabled = process.env.MD2UI_
       inputSchema: z.object({}),
       execute: async (_input, { abortSignal }) => {
         try {
-          if (demo && process.env.MD2UI_TASKS_DEMO_FAIL === "1") {
+          if (demo && process.env.AIDE_OS_TASKS_DEMO_FAIL === "1") {
             throw new Error("Simulated tasks lookup failure");
           }
-          const data = demo ? DEMO_FEED : await runHermesModule("md2ui_hermes.tasks", [], abortSignal);
+          const data = demo ? DEMO_FEED : await runHermesModule("aide_os_hermes.tasks", [], abortSignal);
           return { ok: true as const, demo, ...parseTasks(data) };
         } catch (error) {
           if (abortSignal?.aborted) throw error;

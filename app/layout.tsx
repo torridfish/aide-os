@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "md2ui",
-  description: "Markdown + typed cards, rendered live.",
+  title: "Aide OS",
+  description: "Voice-first personal assistant that renders answers as live UI cards.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

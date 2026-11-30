@@ -12,7 +12,7 @@ import { spawn, execFileSync, type ChildProcess } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import assert from "node:assert/strict";
-import { splitBlocks } from "../lib/md2ui/split-blocks.ts";
+import { splitBlocks } from "../lib/aide-os/split-blocks.ts";
 import { resolveCard } from "../lib/cards/resolve.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -85,9 +85,9 @@ async function main() {
     `${ROOT}node_modules/.bin/next`,
     ["dev", "--port", String(appPort), "--hostname", "127.0.0.1"],
     {
-      MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
-      MD2UI_API_KEY: API_KEY,
-      MD2UI_MODEL: "mock-model",
+      AIDE_OS_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
+      AIDE_OS_API_KEY: API_KEY,
+      AIDE_OS_MODEL: "mock-model",
       NEXT_TELEMETRY_DISABLED: "1",
     },
     "next-dev",

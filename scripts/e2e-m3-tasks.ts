@@ -52,10 +52,10 @@ try {
   const [mockPort, appPort, failAppPort] = [await freePort(), await freePort(), await freePort()];
   start(process.execPath, ["scripts/mock-openai.mjs"], { MOCK_PORT: String(mockPort), MOCK_DELAY_MS: "1" });
   const appChild = start(`${ROOT}node_modules/.bin/next`, ["dev", "--port", String(appPort), "--hostname", "127.0.0.1"], {
-    MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
-    MD2UI_MODEL: "mock-model",
-    MD2UI_LIVE_MODE: "demo",
-    MD2UI_ENABLE_TASKS: "1",
+    AIDE_OS_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
+    AIDE_OS_MODEL: "mock-model",
+    AIDE_OS_LIVE_MODE: "demo",
+    AIDE_OS_ENABLE_TASKS: "1",
     NEXT_TELEMETRY_DISABLED: "1",
   });
   await Promise.all([waitFor(`http://127.0.0.1:${mockPort}/v1/models`), waitFor(`http://127.0.0.1:${appPort}/tasks-preview`)]);
@@ -71,7 +71,7 @@ try {
   assert.match(sse, /"demo":true/);
   assert.match(sse, /重生 random CoT baseline/);
 
-  const browser = await chromium.launch({ executablePath: process.env.MD2UI_CHROMIUM || chromium.executablePath(), headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.AIDE_OS_CHROMIUM || chromium.executablePath(), headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
     const errors: string[] = [];
@@ -92,11 +92,11 @@ try {
 
     await stopChild(appChild);
     start(`${ROOT}node_modules/.bin/next`, ["dev", "--port", String(failAppPort), "--hostname", "127.0.0.1"], {
-      MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
-      MD2UI_MODEL: "mock-model",
-      MD2UI_LIVE_MODE: "demo",
-      MD2UI_ENABLE_TASKS: "1",
-      MD2UI_TASKS_DEMO_FAIL: "1",
+      AIDE_OS_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
+      AIDE_OS_MODEL: "mock-model",
+      AIDE_OS_LIVE_MODE: "demo",
+      AIDE_OS_ENABLE_TASKS: "1",
+      AIDE_OS_TASKS_DEMO_FAIL: "1",
       NEXT_TELEMETRY_DISABLED: "1",
     });
     await waitFor(`http://127.0.0.1:${failAppPort}/tasks-preview`);

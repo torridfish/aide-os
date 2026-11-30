@@ -13,12 +13,12 @@ const SYSTEM_PROMPT = buildSystemPrompt();
 
 export async function POST(req: Request) {
   // Read env per request so a missing value fails loudly instead of at import.
-  const baseURL = process.env.MD2UI_BASE_URL?.trim();
-  const apiKey = process.env.MD2UI_API_KEY?.trim();
-  const model = process.env.MD2UI_MODEL?.trim();
+  const baseURL = process.env.AIDE_OS_BASE_URL?.trim();
+  const apiKey = process.env.AIDE_OS_API_KEY?.trim();
+  const model = process.env.AIDE_OS_MODEL?.trim();
   if (!baseURL || !model) {
     return Response.json(
-      { error: "Server misconfigured: set MD2UI_BASE_URL and MD2UI_MODEL (see .env.example)." },
+      { error: "Server misconfigured: set AIDE_OS_BASE_URL and AIDE_OS_MODEL (see .env.example)." },
       { status: 500 },
     );
   }
@@ -37,12 +37,12 @@ export async function POST(req: Request) {
 
   // The key lives only here, on the server; it is never sent to the browser.
   const provider = createOpenAICompatible({
-    name: "md2ui-upstream",
+    name: "aide-os-upstream",
     baseURL,
     apiKey: apiKey || undefined,
   });
 
-  const mode = process.env.MD2UI_LIVE_MODE;
+  const mode = process.env.AIDE_OS_LIVE_MODE;
   const prices = priceTools(mode);
   const calendar = calendarTools(mode);
   const tasks = taskTools(mode);

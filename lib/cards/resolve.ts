@@ -3,7 +3,7 @@
  * failure mode maps to an explicit fallback; nothing is silently dropped and
  * nothing throws.
  */
-import type { Segment } from "../md2ui/split-blocks.ts";
+import type { Segment } from "../aide-os/split-blocks.ts";
 import { cardSpecs, isCardName, type CardName } from "./schemas.ts";
 
 type CardSegment = Extract<Segment, { kind: "card" }>;

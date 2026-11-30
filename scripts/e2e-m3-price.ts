@@ -45,8 +45,8 @@ try {
   start(process.execPath, ["scripts/mock-openai.mjs"], { MOCK_PORT: String(mockPort), MOCK_DELAY_MS: "8" });
   await waitFor(`http://127.0.0.1:${mockPort}/v1/models`);
   start(`${ROOT}node_modules/.bin/next`, ["dev", "--port", String(appPort), "--hostname", "127.0.0.1"], {
-    MD2UI_LIVE_MODE: "demo", MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
-    MD2UI_MODEL: "mock-model", NEXT_TELEMETRY_DISABLED: "1",
+    AIDE_OS_LIVE_MODE: "demo", AIDE_OS_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
+    AIDE_OS_MODEL: "mock-model", NEXT_TELEMETRY_DISABLED: "1",
   });
   await waitFor(`http://127.0.0.1:${appPort}/`);
   const url = `http://127.0.0.1:${appPort}/api/chat`;
@@ -62,7 +62,7 @@ try {
   assert.deepEqual(input?.input, { symbol: "2330" });
   assert.deepEqual(output?.output, { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: "2025-01-02T13:30:00+08:00" });
 
-  const executablePath = process.env.MD2UI_CHROMIUM || chromium.executablePath();
+  const executablePath = process.env.AIDE_OS_CHROMIUM || chromium.executablePath();
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });

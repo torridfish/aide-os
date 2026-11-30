@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Tiny mock OpenAI-compatible server for md2ui e2e tests.
+ * Tiny mock OpenAI-compatible server for Aide OS e2e tests.
  *
  *   POST /v1/chat/completions  → streams a scripted reply (prose + card:weather
  *                                 + card:list) as SSE chunks, split mid-token

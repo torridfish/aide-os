@@ -3,7 +3,7 @@
 import { Component, memo, type ComponentType, type ReactNode } from "react";
 import { resolveCard } from "@/lib/cards/resolve";
 import type { CardName } from "@/lib/cards/schemas";
-import type { Segment } from "@/lib/md2ui/split-blocks";
+import type { Segment } from "@/lib/aide-os/split-blocks";
 import {
   CrashedCard,
   GenericSkeleton,

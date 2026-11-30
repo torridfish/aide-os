@@ -61,10 +61,10 @@ export default function AssistantPage() {
       <header className="relative z-20 flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-xl bg-[#285f4f] text-sm font-semibold text-white" aria-hidden>
-            m
+            a
           </div>
           <div>
-            <p className="text-sm font-semibold tracking-tight">md2ui</p>
+            <p className="text-sm font-semibold tracking-tight">Aide OS</p>
             <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#7b867f]">Voice assistant</p>
           </div>
         </div>

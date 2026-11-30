@@ -21,7 +21,7 @@ test("demo never supplies a different instrument and live errors are logged", as
   const error = t.mock.method(console, "error", () => {});
   const tool = priceTools("demo")!.getPrice;
   assert.deepEqual(await tool.execute!({ symbol: "0050" }, { toolCallId: "t", messages: [] }), { ok: false, symbol: "0050", demo: true });
-  process.env.MD2UI_HERMES_BIN = "/bin/false";
+  process.env.AIDE_OS_HERMES_BIN = "/bin/false";
   error.mock.resetCalls();
   const live = priceTools("hermes")!.getPrice;
   assert.deepEqual(await live.execute!({ symbol: "2330" }, { toolCallId: "t", messages: [] }), { ok: false, symbol: "2330", demo: false });
@@ -31,7 +31,7 @@ test("demo never supplies a different instrument and live errors are logged", as
   await assert.rejects(async () => {
     await live.execute!({ symbol: "2330" }, { toolCallId: "t", messages: [], abortSignal: controller.signal });
   });
-  delete process.env.MD2UI_HERMES_BIN;
+  delete process.env.AIDE_OS_HERMES_BIN;
 });
 
 test("confirmation requires an available, valid and successful quote", () => {

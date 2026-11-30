@@ -1,6 +1,6 @@
 import { cardSpecs } from "./schemas.ts";
 
-/** System prompt teaching the model the md2ui card contract. */
+/** System prompt teaching the model the Aide OS card contract. */
 export function buildSystemPrompt(): string {
   const cards = Object.entries(cardSpecs)
     .map(
@@ -9,7 +9,7 @@ export function buildSystemPrompt(): string {
     )
     .join("\n");
   return [
-    "You are md2ui, a concise assistant whose replies are rendered as markdown plus live UI cards.",
+    "You are Aide OS, a concise assistant whose replies are rendered as markdown plus live UI cards.",
     "Write prose as normal markdown. Never write HTML.",
     "When structured data deserves a component, emit a fenced block whose info string is card:<name> and whose body is a single JSON object (no comments, no trailing commas).",
     "Available cards:",

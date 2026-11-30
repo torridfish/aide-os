@@ -35,7 +35,7 @@ try {
   start(process.execPath, ["scripts/mock-openai.mjs"], { MOCK_PORT: String(mockPort), MOCK_DELAY_MS: "8" });
   await waitFor(`http://127.0.0.1:${mockPort}/v1/models`);
   start(`${ROOT}node_modules/.bin/next`, ["dev", "--port", String(appPort), "--hostname", "127.0.0.1"], {
-    MD2UI_LIVE_MODE: "demo", MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`, MD2UI_MODEL: "mock-model", NEXT_TELEMETRY_DISABLED: "1",
+    AIDE_OS_LIVE_MODE: "demo", AIDE_OS_BASE_URL: `http://127.0.0.1:${mockPort}/v1`, AIDE_OS_MODEL: "mock-model", NEXT_TELEMETRY_DISABLED: "1",
   });
   await waitFor(`http://127.0.0.1:${appPort}/`);
   const response = await fetch(`http://127.0.0.1:${appPort}/api/chat`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
@@ -52,7 +52,7 @@ try {
   assert.equal(output?.output.demo, true);
   assert.equal(output?.output.events[0].summary, "研究會議");
 
-  const browser = await chromium.launch({ executablePath: process.env.MD2UI_CHROMIUM || chromium.executablePath(), headless: true });
+  const browser = await chromium.launch({ executablePath: process.env.AIDE_OS_CHROMIUM || chromium.executablePath(), headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
     const errors: string[] = [];

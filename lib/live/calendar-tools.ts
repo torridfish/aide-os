@@ -26,7 +26,7 @@ export function calendarTools(mode: string | undefined) {
           { id: "demo-event", summary: "研究會議", start: "2025-01-02T09:00:00+08:00", end: "2025-01-02T10:00:00+08:00" },
           ...(days > 1 ? [{ id: "demo-event-2", summary: "次日會議", start: "2025-01-03T11:00:00+08:00", end: "2025-01-03T12:00:00+08:00" }] : []),
         ]
-          : await runHermesModule("md2ui_hermes.calendar", [date, String(days)], abortSignal);
+          : await runHermesModule("aide_os_hermes.calendar", [date, String(days)], abortSignal);
         // Never return a fixture for a different requested day.
         if (demo && (date !== "2025-01-02")) throw new Error("Demo calendar only supports 2025-01-02");
         return { ok: true as const, demo, ...parseCalendar(date, days, data) };

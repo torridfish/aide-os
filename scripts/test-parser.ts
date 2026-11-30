@@ -4,7 +4,7 @@
  * Runs on plain Node (type stripping): `node scripts/test-parser.ts`.
  */
 import assert from "node:assert/strict";
-import { splitBlocks } from "../lib/md2ui/split-blocks.ts";
+import { splitBlocks } from "../lib/aide-os/split-blocks.ts";
 import { resolveCard } from "../lib/cards/resolve.ts";
 
 let passed = 0;
