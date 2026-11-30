@@ -213,7 +213,7 @@ test("unsupported browser and insecure context explain why voice is unavailable"
   }
 });
 
-test("request and playback failures return to text chat", async (t) => {
+test("request and playback failures stop speech and report a notice", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const { loop, mics, audio, states, reject, reply } = fixture();
   loop.start();
