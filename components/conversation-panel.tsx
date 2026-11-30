@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 interface ConversationPanelProps {
   messages: UIMessage[];
+  times: number[];
   busy: boolean;
   submitted: boolean;
   error?: Error;
@@ -23,8 +24,14 @@ interface ConversationPanelProps {
   onClose: () => void;
 }
 
+const dayLabel = (epoch: number) =>
+  new Intl.DateTimeFormat("zh-TW", { month: "long", day: "numeric", weekday: "short" }).format(new Date(epoch));
+
+const timeLabel = (epoch: number) =>
+  new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(epoch));
+
 export function ConversationPanel({
-  messages, busy, submitted, error, input, mode, bottomRef, onInput, onSubmit, onStop, onClose,
+  messages, times, busy, submitted, error, input, mode, bottomRef, onInput, onSubmit, onStop, onClose,
 }: ConversationPanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -93,8 +100,16 @@ export function ConversationPanel({
           {messages.map((message, messageIndex) => {
             const isLast = messageIndex === messages.length - 1;
             const hasLive = message.role === "assistant" && message.parts.some((part) => ["tool-getPrice", "tool-getCalendar"].includes(part.type));
+            const at = times[messageIndex];
+            const dayChanged = at !== undefined && (messageIndex === 0 || dayLabel(times[messageIndex - 1]) !== dayLabel(at));
             return (
-              <div key={message.id} className={cn("flex", message.role === "user" && "justify-end")}>
+              <div key={message.id} className="space-y-1.5">
+                {dayChanged && (
+                  <p className="pt-1 text-center text-[11px] font-medium tabular-nums text-muted-foreground">
+                    {dayLabel(at)}
+                  </p>
+                )}
+              <div className={cn("flex", message.role === "user" && "justify-end")}>
                 <div className={cn(
                   message.role === "user"
                     ? "max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-primary-foreground"
@@ -122,6 +137,17 @@ export function ConversationPanel({
                   )}
                 </div>
               </div>
+                {at !== undefined && (
+                  <p
+                    className={cn(
+                      "text-[11px] tabular-nums text-muted-foreground",
+                      message.role === "user" ? "text-right" : "text-left",
+                    )}
+                  >
+                    <time dateTime={new Date(at).toISOString()}>{timeLabel(at)}</time>
+                  </p>
+                )}
+              </div>
             );
           })}
           {submitted && <p className="animate-pulse text-sm text-muted-foreground">思考中…</p>}
@@ -136,7 +162,7 @@ export function ConversationPanel({
               value={input}
               onChange={(event) => onInput(event.target.value)}
               placeholder="問 Aide OS 任何問題"
-              className="min-h-8 min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/75"
+              className="min-h-8 min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
               aria-label="訊息輸入"
             />
             {busy ? (

@@ -37,12 +37,14 @@ export function Stage({
   tone = "idle",
   dimmed = false,
   onPrompt,
+  onRetry,
 }: {
   content: StageContent;
   busy: boolean;
   tone?: StageTone;
   dimmed?: boolean;
   onPrompt?: (text: string) => void;
+  onRetry?: () => void;
 }) {
   const { card, liveCard, summary } = content;
   const cardPending =
@@ -50,8 +52,8 @@ export function Stage({
     (liveCard && liveCard.state !== "output-available" && liveCard.state !== "output-error");
   const primaryCard = liveCard
     ? liveCard.type === "price"
-      ? <PriceCard state={liveCard.state} output={liveCard.output} />
-      : <CalendarCard state={liveCard.state} output={liveCard.output} />
+      ? <PriceCard state={liveCard.state} output={liveCard.output} onRetry={onRetry} />
+      : <CalendarCard state={liveCard.state} output={liveCard.output} onRetry={onRetry} />
     : card
       ? <CardBlock segment={card} />
       : null;
@@ -80,7 +82,9 @@ export function Stage({
             <div className="mx-auto w-full max-w-md sm:max-w-none">
               <div className="mb-2.5 flex items-center gap-2">
                 <p className="eyebrow">
-                  {cardPending ? "正在生成卡片" : isSpeaking ? "朗讀中" : "摘要"}
+                  <span className={cn(isSpeaking && "text-[var(--status-speaking)]")}>
+                    {cardPending ? "正在生成卡片" : isSpeaking ? "朗讀中" : "摘要"}
+                  </span>
                 </p>
                 {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
                 {cardPending && (

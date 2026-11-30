@@ -21,6 +21,9 @@ export default function AssistantPage() {
   const [input, setInput] = useState("");
   const [panel, setPanel] = useState<PanelMode>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // UIMessage carries no timestamp, so stamp each message once on first sight.
+  const stamps = useRef(new Map<string, number>());
+  const lastPrompt = useRef("");
   const busy = status === "submitted" || status === "streaming";
   const voiceActive = voice.phase !== "idle";
   const stage = useMemo(() => selectStage(messages, busy), [messages, busy]);
@@ -31,6 +34,10 @@ export default function AssistantPage() {
       (busy && !hasStageContent),
   );
   const stageStatus = getStageStatus(voice, busy, error, loop?.unavailable, pendingCard);
+  const messageTimes = messages.map((message) => {
+    if (!stamps.current.has(message.id)) stamps.current.set(message.id, Date.now());
+    return stamps.current.get(message.id)!;
+  });
   const voiceUnavailable = Boolean(loop?.unavailable);
   const showStatusDetail = stageStatus.tone === "error" || stageStatus.tone === "listening" || stageStatus.tone === "waiting" || stageStatus.tone === "speaking";
 
@@ -59,6 +66,7 @@ export default function AssistantPage() {
     const text = input.trim();
     if (!text || busy) return;
     loop?.stop();
+    lastPrompt.current = text;
     void sendMessage({ text });
     setInput("");
     setPanel(null);
@@ -120,6 +128,13 @@ export default function AssistantPage() {
         onPrompt={(text) => {
           if (busy) return;
           loop?.stop();
+          lastPrompt.current = text;
+          void sendMessage({ text });
+        }}
+        onRetry={() => {
+          const text = lastPrompt.current;
+          if (!text || busy) return;
+          loop?.stop();
           void sendMessage({ text });
         }}
       />
@@ -139,11 +154,11 @@ export default function AssistantPage() {
               loop?.start();
             }}
             className={cn(
-              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed sm:text-[13px]",
+              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed sm:text-[13px]",
               voiceActive
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : voiceUnavailable
-                  ? "text-muted-foreground/70"
+                  ? "text-muted-foreground"
                   : !panel
                     ? "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15 disabled:opacity-45"
                     : "text-foreground/80 hover:bg-muted disabled:opacity-45",
@@ -151,7 +166,7 @@ export default function AssistantPage() {
           >
             <Icon
               name={voiceActive ? "stop" : voiceUnavailable ? "mic-off" : "microphone"}
-              className="size-5 shrink-0"
+              className={cn("size-5 shrink-0", voiceUnavailable && "opacity-60")}
             />
             <span>{voiceActive ? "停止語音" : voiceUnavailable ? "麥克風不可用" : "麥克風"}</span>
           </button>
@@ -161,7 +176,7 @@ export default function AssistantPage() {
             aria-expanded={panel === "keyboard"}
             onClick={() => setPanel((current) => current === "keyboard" ? null : "keyboard")}
             className={cn(
-              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]",
+              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]",
               panel === "keyboard"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : voiceUnavailable && !panel
@@ -178,7 +193,7 @@ export default function AssistantPage() {
             aria-expanded={panel === "history"}
             onClick={() => setPanel((current) => current === "history" ? null : "history")}
             className={cn(
-              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]",
+              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]",
               panel === "history"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-foreground/80 hover:bg-muted",
@@ -193,6 +208,7 @@ export default function AssistantPage() {
       {panel && (
         <ConversationPanel
           messages={messages}
+          times={messageTimes}
           busy={busy}
           submitted={status === "submitted"}
           error={error}
