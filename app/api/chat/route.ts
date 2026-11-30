@@ -43,14 +43,16 @@ export async function POST(req: Request) {
   });
 
   const mode = process.env.MD2UI_LIVE_MODE;
-  const enabled = priceTools(mode) || calendarTools(mode) || taskTools(mode);
-  const tools = enabled ? { ...priceTools(mode), ...calendarTools(mode), ...taskTools(mode) } : undefined;
+  const prices = priceTools(mode);
+  const calendar = calendarTools(mode);
+  const tasks = taskTools(mode);
+  const tools = prices || calendar || tasks ? { ...prices, ...calendar, ...tasks } : undefined;
   const result = streamText({
     model: provider.chatModel(model),
     tools,
     stopWhen: stepCountIs(tools ? 2 : 1),
     prepareStep: ({ stepNumber }) => stepNumber > 0 ? { toolChoice: "none" } : {},
-    system: tools ? liveDataPrompt(SYSTEM_PROMPT) : SYSTEM_PROMPT,
+    system: tools ? liveDataPrompt(SYSTEM_PROMPT, { tasks: Boolean(tasks) }) : SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
     abortSignal: req.signal,
   });

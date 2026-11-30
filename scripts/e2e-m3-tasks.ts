@@ -55,6 +55,7 @@ try {
     MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
     MD2UI_MODEL: "mock-model",
     MD2UI_LIVE_MODE: "demo",
+    MD2UI_ENABLE_TASKS: "1",
     NEXT_TELEMETRY_DISABLED: "1",
   });
   await Promise.all([waitFor(`http://127.0.0.1:${mockPort}/v1/models`), waitFor(`http://127.0.0.1:${appPort}/tasks-preview`)]);
@@ -94,6 +95,7 @@ try {
       MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
       MD2UI_MODEL: "mock-model",
       MD2UI_LIVE_MODE: "demo",
+      MD2UI_ENABLE_TASKS: "1",
       MD2UI_TASKS_DEMO_FAIL: "1",
       NEXT_TELEMETRY_DISABLED: "1",
     });

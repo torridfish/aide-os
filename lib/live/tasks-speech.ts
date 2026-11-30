@@ -6,7 +6,7 @@ export function spokenTasks(output: unknown): string | null {
   if (!parsed.success) return null;
   const result = parsed.data;
   if (!result.ok) return "無法讀取待辦，請稍後再試。";
-  const prefix = `${result.demo ? "模擬資料：" : ""}${result.source}，更新於 ${result.updated}，`;
+  const prefix = `${result.demo ? "模擬資料：" : ""}${result.source}，${result.updated ? `更新於 ${result.updated}，` : ""}`;
   if (!result.tasks.length) return `${prefix}目前沒有待辦。`;
   const pending = result.tasks.filter((item) => !item.done);
   const doneCount = result.tasks.length - pending.length;

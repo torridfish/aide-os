@@ -100,11 +100,11 @@ Set `MD2UI_LIVE_MODE=hermes` to enable `getPrice`. It asks the installed Hermes 
 
 ### M3 read-only tasks
 
-`getTasks` reads Markdown checklists from Outline via the local Magpie MCP hub (`outline-personal__search_documents` and `outline-personal__read_document`, read-only with zero model-controlled arguments). Set `MD2UI_TASKS_DOCUMENT` to pin an Outline document ID or URL; when unset, it finds the most recently updated document matching `待辦`. Long documents paginate up to 10 pages and fail closed if still truncated or above 200 checklist items. Fenced code blocks are skipped during checklist parsing. Cards and voice summaries use only validated tool output.
+`getTasks` reads Markdown checklists from Outline via the local Magpie MCP hub (`outline-personal__search_documents` and `outline-personal__read_document`, read-only with zero model-controlled arguments). Set `MD2UI_ENABLE_TASKS=1` alongside `MD2UI_LIVE_MODE=hermes` (or `demo`) to expose `getTasks` on `/api/chat`; it stays off by default until `TasksCard` is mounted in `app/page.tsx` by the voice-stage UI branch, preventing ungrounded model prose from rendering on the main page without a card. Set `MD2UI_TASKS_DOCUMENT` to pin an Outline document ID or URL; when unset, it finds the most recently updated document matching `待辦`. Long documents paginate up to 10 pages and fail closed if still truncated or above 200 checklist items. Fenced code blocks are skipped during checklist parsing. Cards and voice summaries use only validated tool output.
 
 - `npm run live:tasks` runs an actual, unmocked Outline checklist read through `md2ui_hermes.tasks`.
 - `npm run e2e:m3:tasks` runs an isolated mock-model and demo-fixture browser acceptance test on `/tasks-preview` (a standalone harness route so `app/page.tsx` layout integration stays conflict-free with the voice-stage UI branch), covering both success and failure states.
-- `MD2UI_MAGPIE_HUB` optionally overrides the local Magpie MCP hub URL (localhost HTTP or HTTPS only; default `http://127.0.0.1:3425/mcp/magpie/hub`). `MAGPIE_API_KEY` is read from the environment or `$HERMES_HOME/.env`.
+- `MD2UI_MAGPIE_HUB` optionally overrides the local Magpie MCP hub URL (loopback `http`/`https` only: `127.0.0.1`, `localhost`, or `::1`; default `http://127.0.0.1:3425/mcp/magpie/hub`). `MAGPIE_API_KEY` is read from the environment or `$HERMES_HOME/.env`.
 
 ### Android voice acceptance
 

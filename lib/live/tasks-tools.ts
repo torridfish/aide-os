@@ -15,8 +15,8 @@ const DEMO_FEED = {
   ].join("\n"),
 };
 
-export function taskTools(mode: string | undefined) {
-  if (mode !== "hermes" && mode !== "demo") return undefined;
+export function taskTools(mode: string | undefined, enabled = process.env.MD2UI_ENABLE_TASKS === "1") {
+  if (!enabled || (mode !== "hermes" && mode !== "demo")) return undefined;
   const demo = mode === "demo";
   return {
     getTasks: tool({

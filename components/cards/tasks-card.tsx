@@ -13,7 +13,7 @@ export function TasksCard({ state, output }: { state: string; output?: unknown }
       <CardHeader>
         <CardDescription>
           {data.demo ? "模擬資料" : "Outline"}
-          {data.ok ? ` · 更新於 ${data.updated}` : ""}
+          {data.ok && data.updated ? ` · 更新於 ${data.updated}` : ""}
         </CardDescription>
         <CardTitle>{data.ok ? data.source : "無法讀取待辦"}</CardTitle>
         {data.ok && data.location && <CardDescription>{data.location}</CardDescription>}
