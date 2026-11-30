@@ -13,6 +13,8 @@ export type IconName =
   | "microphone"
   | "stop"
   | "trending"
+  | "voice-waiting"
+  | "voice-wave"
   | "weather-cloudy"
   | "weather-fog"
   | "weather-partly-cloudy"
@@ -77,6 +79,22 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
       <>
         <path d="M3.5 16.5 9.5 10.5 13.5 14.5 20.5 7.5" />
         <path d="M15.5 7.5h5v5" />
+      </>
+    ),
+    "voice-waiting": (
+      <g fill="currentColor" stroke="none">
+        <circle className="voice-dot" cx="5" cy="12" r="1.65" />
+        <circle className="voice-dot [animation-delay:150ms]" cx="12" cy="12" r="1.65" />
+        <circle className="voice-dot [animation-delay:300ms]" cx="19" cy="12" r="1.65" />
+      </g>
+    ),
+    "voice-wave": (
+      <>
+        <path className="voice-wave-bar" d="M4 10v4" />
+        <path className="voice-wave-bar [animation-delay:180ms]" d="M8 7v10" />
+        <path className="voice-wave-bar [animation-delay:90ms]" d="M12 4v16" />
+        <path className="voice-wave-bar [animation-delay:240ms]" d="M16 7v10" />
+        <path className="voice-wave-bar [animation-delay:120ms]" d="M20 10v4" />
       </>
     ),
     "weather-sunny": (

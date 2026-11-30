@@ -79,10 +79,18 @@ try {
     await page.screenshot({ path: `${OUT}/m3-calendar-mobile.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.getByRole("button", { name: "開啟紀錄" }).click();
-    const history = page.locator("dialog[open]");
+    const history = page.getByRole("dialog", { name: "對話紀錄" });
+    const historyTrigger = page.getByRole("button", { name: "關閉紀錄" });
+    const panelBounds = await history.boundingBox();
+    const triggerBounds = await historyTrigger.boundingBox();
+    assert.ok(panelBounds && triggerBounds);
+    assert.ok(Math.abs(panelBounds.x + panelBounds.width - triggerBounds.x - triggerBounds.width) <= 1);
+    assert.ok(panelBounds.y >= triggerBounds.y + triggerBounds.height);
     assert.equal(await history.getByLabel("行事曆").count(), 2);
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
-    await page.getByRole("button", { name: "關閉紀錄" }).click();
+    await page.keyboard.press("Escape");
+    await history.waitFor({ state: "hidden" });
+    assert.equal(await page.getByRole("button", { name: "開啟紀錄" }).evaluate((el) => el === document.activeElement), true);
 
     // Verify a compact landscape card shows the first two events and the remaining count.
     await page.setViewportSize({ width: 780, height: 380 });
@@ -133,7 +141,7 @@ try {
     });
     assert.ok(geometry.cardTop >= geometry.stageTop, "expected the card header to be visible");
     assert.ok(geometry.countBottom <= geometry.stageBottom, "expected the count to be inside the stage");
-    assert.equal(await stage.getByRole("button", { name: "展開回覆" }).count(), 0);
+    assert.equal(await page.getByRole("button", { name: "開始語音" }).getAttribute("data-placement"), "corner");
     await page.screenshot({ path: `${OUT}/m3-calendar-tall-landscape.png` });
     const cardText = await card.innerText();
     await page.unroute("**/api/chat");
@@ -155,8 +163,7 @@ try {
       });
     });
     const scroll = stage.getByTestId("voice-stage-scroll");
-    const expand = stage.getByRole("button", { name: "展開回覆" });
-    const collapse = stage.getByRole("button", { name: "收合回覆" });
+    const microphone = page.getByRole("button", { name: "開始語音" });
     for (const sample of [
       longParagraph,
       "這是完整清單。\n```card:list\n" + JSON.stringify({ title: "檢查項目", items: listItems }) + "\n```\n",
@@ -164,23 +171,24 @@ try {
       reply = sample;
       await askByVoice(page, "請給我詳細的回覆。");
       await stopAfterVoiceReply(page);
-      await expand.waitFor();
-      assert.equal(await expand.getAttribute("aria-expanded"), "false");
-      assert.equal(await scroll.evaluate((el) => getComputedStyle(el).overflowY), "hidden");
-      await expand.click();
-      assert.equal(await collapse.getAttribute("aria-expanded"), "true");
+      assert.equal(await microphone.getAttribute("data-placement"), "corner");
+      assert.equal(await scroll.evaluate((el) => getComputedStyle(el).overflowY), "auto");
       const didScroll = await scroll.evaluate((el) => {
         el.scrollTop = el.scrollHeight;
         return el.scrollTop > 0;
       });
       assert.equal(didScroll, true);
-      await collapse.click();
-      assert.equal(await scroll.evaluate((el) => el.scrollTop), 0);
+      if (sample !== longParagraph) {
+        const textEnd = await scroll.locator("li").last().boundingBox();
+        const micBounds = await microphone.boundingBox();
+        assert.ok(textEnd && micBounds);
+        assert.ok(textEnd.y + textEnd.height < micBounds.y, "the microphone must leave the last list item visible");
+      }
     }
     await page.getByRole("button", { name: "開啟紀錄" }).click();
     await history.getByText("確認第 16 項", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844 + 780x380", geometry, card: cardText, expandedReplies: 2, screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
+    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844 + 780x380", geometry, card: cardText, scrollableReplies: 2, screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
   } finally { await browser.close(); }
 } catch (error) {
   console.error(error);
