@@ -81,18 +81,12 @@ const paths: Record<IconName, React.ReactNode> = {
     ),
   microphone,
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
+  "voice-waiting": <></>,
   trending: (
       <>
         <path d="M3.5 16.5 9.5 10.5 13.5 14.5 20.5 7.5" />
         <path d="M15.5 7.5h5v5" />
       </>
-    ),
-  "voice-waiting": (
-      <g fill="currentColor" stroke="none">
-        <circle className="voice-dot" cx="5" cy="12" r="1.65" />
-        <circle className="voice-dot [animation-delay:150ms]" cx="12" cy="12" r="1.65" />
-        <circle className="voice-dot [animation-delay:300ms]" cx="19" cy="12" r="1.65" />
-      </g>
     ),
   "voice-wave": (
       <>
@@ -163,7 +157,13 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
       {...SVG_STYLE[iconStyle]}
       {...props}
     >
-      {paths[name]}
+      {name === "voice-waiting" ? (
+        <g fill="currentColor" stroke="none">
+          <circle className="voice-dot" cx="5" cy="12" r={iconStyle === "bold" ? 2 : 1.65} />
+          <circle className="voice-dot [animation-delay:150ms]" cx="12" cy="12" r={iconStyle === "bold" ? 2 : 1.65} />
+          <circle className="voice-dot [animation-delay:300ms]" cx="19" cy="12" r={iconStyle === "bold" ? 2 : 1.65} />
+        </g>
+      ) : paths[name]}
     </svg>
   );
 }
