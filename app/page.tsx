@@ -61,6 +61,11 @@ export default function AssistantPage() {
     if (historyOpen) bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, historyOpen]);
 
+  // An automatic turn reopens the microphone; do not keep a forced panel on top.
+  useEffect(() => {
+    if (voice.phase === "listening") setHistoryOpen(false);
+  }, [voice.phase]);
+
   useEffect(() => {
     if (!historyOpen) return;
     const dismissOnEscape = (event: KeyboardEvent) => {
@@ -153,6 +158,8 @@ export default function AssistantPage() {
         aria-pressed={voiceActive}
         disabled={!loop || voiceUnavailable}
         onClick={async () => {
+          // The panel scrim sits below this button, so one tap closes the panel
+          // and starts listening.
           setHistoryOpen(false);
           if (voiceActive) {
             stopConversation();
@@ -163,7 +170,7 @@ export default function AssistantPage() {
           loop?.start();
         }}
         className={cn(
-          "stage-microphone z-10 grid place-items-center rounded-full border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed",
+          "stage-microphone z-20 grid place-items-center rounded-full border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed",
           voiceUnavailable
             ? "border-border bg-card text-muted-foreground"
             : "bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(34,92,75,0.24)] hover:bg-primary/90",

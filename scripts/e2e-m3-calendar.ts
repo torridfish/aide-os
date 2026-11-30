@@ -100,6 +100,12 @@ try {
     await page.getByRole("button", { name: "開始語音" }).press("Enter");
     await history.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "聆聽中，停止語音" }).click();
+    await openHistory.click();
+    await page.getByRole("button", { name: "開始語音" }).click();
+    await history.waitFor({ state: "hidden" });
+    const tapping = page.getByRole("button", { name: "聆聽中，停止語音" });
+    await tapping.waitFor();
+    await tapping.click();
 
     // Verify a compact landscape card shows the first two events and the remaining count.
     await page.setViewportSize({ width: 780, height: 380 });
