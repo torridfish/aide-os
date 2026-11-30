@@ -10,20 +10,19 @@ import { sendVoiceMessage } from "@/lib/voice/chat";
 import { createVoiceLoop, type VoiceState } from "@/lib/voice/loop";
 
 const voiceLabels = {
-  idle: "Voice off",
-  starting: "Starting microphone…",
-  listening: "Listening…",
-  thinking: "Waiting for reply…",
-  speaking: "Reading reply aloud…",
-  restarting: "Preparing to listen…",
+  idle: "點麥克風開口提問。",
+  starting: "正在開啟麥克風…",
+  listening: "我在聽…",
+  thinking: "正在準備回覆…",
+  speaking: "正在朗讀回覆…",
+  restarting: "準備繼續聆聽…",
 };
 
 export default function TasksPreviewPage() {
   const [chat] = useState(() => new Chat<UIMessage>({}));
-  const { messages, sendMessage, status, stop, error } = useChat({ chat });
+  const { messages, status, stop, error, clearError } = useChat({ chat });
   const [voice, setVoice] = useState<VoiceState>({ phase: "idle" });
   const [loop, setLoop] = useState<ReturnType<typeof createVoiceLoop> | null>(null);
-  const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
   const voiceActive = voice.phase !== "idle";
@@ -48,37 +47,31 @@ export default function TasksPreviewPage() {
     if (busy) void stop();
   };
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = input.trim();
-    if (!text || busy) return;
-    loop?.stop();
-    void sendMessage({ text });
-    setInput("");
-  };
-
   return (
     <main className="mx-auto flex h-dvh max-w-2xl flex-col">
       <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <div>
           <h1 className="font-semibold tracking-tight">Aide OS · 待辦</h1>
           <p role="status" className="text-muted-foreground text-sm">
-            {loop?.unavailable ? `${loop.unavailable} You can type a message.` : voice.notice ?? voiceLabels[voice.phase]}
+            {loop?.unavailable ?? voice.notice ?? voiceLabels[voice.phase]}
           </p>
         </div>
         <button
           type="button"
           className="min-h-11 shrink-0 rounded-md border px-3 text-sm disabled:opacity-50"
           disabled={!loop || !!loop.unavailable || (!voiceActive && busy)}
-          onClick={voiceActive ? stopConversation : () => loop?.start()}
+          onClick={voiceActive ? stopConversation : () => {
+            clearError();
+            loop?.start();
+          }}
         >
-          {voiceActive ? "Stop voice" : "Start voice"}
+          {voiceActive ? "停止語音" : "開始語音"}
         </button>
       </header>
 
       <section className="flex-1 space-y-6 overflow-y-auto px-4 py-6" aria-live="polite">
         {messages.length === 0 && (
-          <p className="text-muted-foreground text-sm">Ask about your current Outline tasks or checklist.</p>
+          <p className="text-muted-foreground text-sm">可以問目前有哪些待辦事項。</p>
         )}
         {messages.map((m, mi) => {
           const isLast = mi === messages.length - 1;
@@ -110,32 +103,9 @@ export default function TasksPreviewPage() {
           );
         })}
         {status === "submitted" && <p className="text-muted-foreground animate-pulse text-sm">…</p>}
-        {error && <p className="text-destructive text-sm">Error: {error.message}</p>}
+        {error && <p role="alert" className="text-destructive text-sm">{error.message}</p>}
         <div ref={bottomRef} />
       </section>
-
-      <form onSubmit={onSubmit} className="flex gap-2 border-t p-3">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="輸入訊息給 Aide OS"
-          className="bg-background focus-visible:ring-ring/50 min-w-0 flex-1 rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
-          aria-label="訊息輸入"
-        />
-        {busy ? (
-          <button type="button" onClick={stopConversation} className="rounded-md border px-4 text-sm">
-            Stop
-          </button>
-        ) : (
-          <button
-            type="submit"
-            disabled={!input.trim()}
-            className="bg-primary text-primary-foreground rounded-md px-4 text-sm disabled:opacity-50"
-          >
-            送出
-          </button>
-        )}
-      </form>
     </main>
   );
 }
