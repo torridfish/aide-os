@@ -57,7 +57,7 @@
   --status-speaking: #3260bc;
   --status-error: #b43d39;
   --price-up: #a93232;
-  --price-down: #24654c;
+  --price-down: #116b36;
 }
 
 .dark {
@@ -78,7 +78,7 @@
   --input: rgba(255, 255, 255, 0.16);
   --ring: #5fb89c;
   --price-up: #f09191;
-  --price-down: #83cbb0;
+  --price-down: #83d6a1;
 }
 
 @layer base {

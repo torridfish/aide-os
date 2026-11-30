@@ -34,9 +34,7 @@ function QuoteTime({ asOf }: { asOf: string }) {
   }, []);
 
   const age = now === null ? -1 : now - timestamp;
-  const relative = age < 0 ? null
-    : age >= 365 * DAY ? relativeFormat.format(-Math.floor(age / (365 * DAY)), "year")
-    : age >= 30 * DAY ? relativeFormat.format(-Math.floor(age / (30 * DAY)), "month")
+  const relative = age < 0 || age >= 7 * DAY ? null
     : age >= DAY ? relativeFormat.format(-Math.floor(age / DAY), "day")
     : age >= HOUR ? relativeFormat.format(-Math.floor(age / HOUR), "hour")
     : age >= MINUTE ? relativeFormat.format(-Math.floor(age / MINUTE), "minute")
@@ -48,7 +46,6 @@ function QuoteTime({ asOf }: { asOf: string }) {
       <time dateTime={asOf} title={absolute} className="font-medium tabular-nums text-foreground/80">
         {relative ?? absolute}
       </time>
-      {age >= 7 * DAY && <span> · {absolute}</span>}
     </>
   );
 }
