@@ -74,6 +74,13 @@ Set `MD2UI_LIVE_MODE=hermes` to enable `getPrice`. It asks the installed Hermes 
 - Price turns show the checked card rather than model prose; ask unrelated follow-up questions in a separate message.
 - Try `台積電 2330 現在多少錢？` or `0050 成交價多少？`. The card shows TWD per share (one beneficiary unit for an ETF, not a 1,000-share board lot), with the instrument and source timestamp. The page and voice use checked tool output, never the model's numeric prose. These are the latest trades returned by TWSE, not real-time exchange streaming.
 
+### M3 read-only calendar
+
+`getCalendar` uses the installed Hermes `google-workspace` wrapper through Hermes `terminal_tool`, with only `calendar list` (no writes). `MD2UI_CALENDAR_IDS` accepts up to five comma-separated calendar IDs and defaults to `primary`; each range uses explicit Asia/Taipei bounds.
+
+- `npm run live:calendar` performs a real Google Calendar read. On this host it currently fails at OAuth refresh with `invalid_scope`; reauthorization is required, so real calendar data is not claimed as verified. The tool returns an unavailable result rather than a false empty schedule.
+- `npm run e2e:m3:calendar` uses a separate mock model and clearly labelled demo event. Try `2025年1月2日有什麼行程？` for reproducible acceptance, or `今天有什麼行程？` with real Google authorization.
+
 ### Android voice acceptance
 
 1. Open the running app in Android Chrome over trusted HTTPS. Tap **Start voice**, allow microphone access and wait for **Listening…**.

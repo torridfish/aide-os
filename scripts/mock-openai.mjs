@@ -98,6 +98,12 @@ const server = http.createServer(async (req, res) => {
   const last = body.messages?.at(-1);
   const question = typeof last?.content === "string" ? last.content : JSON.stringify(last?.content ?? "");
   const symbol = question.match(/\b(\d{4,6})\b/)?.[1];
+  const calendar = /行程|行事曆|calendar/i.test(question);
+  if (last?.role === "user" && calendar && body.tools?.some((t) => t.function?.name === "getCalendar")) {
+    chunk({ tool_calls: [{ index: 0, id: `call-${Date.now()}`, type: "function", function: { name: "getCalendar", arguments: JSON.stringify({ startDate: "2025-01-02", days: 1 }) } }] });
+    chunk({}, "tool_calls");
+    return res.end("data: [DONE]\n\n");
+  }
   if (last?.role === "user" && symbol && body.tools?.some((t) => t.function?.name === "getPrice")) {
     chunk({ tool_calls: [{ index: 0, id: `call-${Date.now()}`, type: "function", function: { name: "getPrice", arguments: JSON.stringify({ symbol }) } }] });
     chunk({}, "tool_calls");
