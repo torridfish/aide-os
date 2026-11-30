@@ -14,6 +14,10 @@ const feed = z.object({ msgArray: z.array(z.object({
   c: symbolSchema, n: z.string(), z: z.string(), d: z.string().optional(), t: z.string().optional(),
 })) });
 
+export function hasSuccessfulPrice(parts: readonly { type: string; state?: string; output?: unknown }[]): boolean {
+  return parts.some((part) => part.type === "tool-getPrice" && part.state === "output-available" && priceResult.safeParse(part.output).data?.ok === true);
+}
+
 export function parseQuote(symbol: string, body: unknown) {
   const row = feed.parse(body).msgArray.find((item) => item.c === symbol);
   if (!row || !/^\d+(\.\d+)?$/.test(row.z)) throw new Error("No last trade for this symbol");

@@ -71,6 +71,7 @@ Set `MD2UI_LIVE_MODE=hermes` to enable `getPrice`. It asks the installed Hermes 
 - `npm run live:price` performs an actual, unmocked Hermes + TWSE lookup for 2330. It prints the returned instrument, last trade, TWD and source time. `hermes` must be on the server's PATH, or set `MD2UI_HERMES_BIN` to its absolute path. Lookup failures are logged on the server.
 - `npm run test:m3` runs deterministic parsing, demo mismatch, failure and voice-summary tests.
 - `npm run e2e:m3:price` starts an isolated mock model and demo fixture, then checks the streaming tool events and a 390x844 Chromium page. Demo cards and speech are explicitly labelled. Install a browser with `npx playwright-core install chromium`, or set `MD2UI_CHROMIUM` to a Chromium executable. This host's headless browser may also need its shared libraries and fonts (see the test log).
+- Price turns show the checked card rather than model prose; ask unrelated follow-up questions in a separate message.
 - Try `台積電 2330 現在多少錢？` or `0050 成交價多少？`. The card shows TWD per share (one beneficiary unit for an ETF, not a 1,000-share board lot), with the instrument and source timestamp. The page and voice use checked tool output, never the model's numeric prose. These are the latest trades returned by TWSE, not real-time exchange streaming.
 
 ### Android voice acceptance

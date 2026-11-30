@@ -86,8 +86,12 @@ try {
     await page.screenshot({ path: `${OUT}/m3-price-mobile.png`, fullPage: true });
     assert.equal(await card.getByText("123.45 TWD / 股").isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.getByRole("textbox", { name: "Message" }).fill("0050 成交價多少？");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByLabel("成交價").nth(1).getByText("無法取得成交價").waitFor();
+    assert.equal(await page.getByText("成交價已顯示於上方。").count(), 1);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, card: await card.innerText(), screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));
+    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, card: await card.first().innerText(), screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));
   } finally { await browser.close(); }
 } catch (error) {
   console.error(error);
