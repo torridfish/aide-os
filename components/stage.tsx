@@ -3,6 +3,8 @@
 import { CalendarCard } from "@/components/cards/calendar-card";
 import { CardBlock } from "@/components/cards/card-block";
 import { PriceCard } from "@/components/cards/price-card";
+import { Markdown } from "@/components/markdown";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { StageContent } from "@/lib/stage";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +21,8 @@ export function Stage({
   leaveRoomForMicrophone: boolean;
   onRetry?: () => void;
 }) {
-  const { card, liveCard, summary } = content;
-  const hasReply = Boolean(card || liveCard || summary);
+  const { card, liveCard, summary, markdown } = content;
+  const hasReply = Boolean(card || liveCard || markdown);
 
   const cardPending =
     (card && card.status === "streaming") ||
@@ -66,19 +68,16 @@ export function Stage({
                       </p>
                     ) : busy && (
                       <div aria-label="正在準備摘要" className="space-y-2.5 py-1">
-                        <div className="h-4 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
-                        <div className="h-4 w-4/5 animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
+                        <Skeleton className="h-4 w-full rounded-full" />
+                        <Skeleton className="h-4 w-4/5 rounded-full" />
                       </div>
                     )}
                   </div>
                 )}
               </div>
             ) : (
-              <div className="relative w-full max-w-2xl text-left">
-                <p className="eyebrow mb-3">摘要</p>
-                <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground [overflow-wrap:anywhere] sm:text-2xl">
-                  {summary}
-                </p>
+              <div className="w-full min-w-0 max-w-2xl [overflow-wrap:anywhere]">
+                <Markdown text={markdown ?? ""} className="text-lg sm:text-xl [&_h1]:text-[1.75rem] [&_h2]:text-2xl" />
               </div>
             )}
           </div>

@@ -44,6 +44,7 @@ export interface LiveStageCard {
 }
 export interface StageContent {
   summary: string;
+  markdown?: string;
   card: StageCard | undefined;
   liveCard: LiveStageCard | undefined;
 }
@@ -137,22 +138,13 @@ export function selectStage(messages: UIMessage[], busy: boolean, interruptedRep
       break;
     }
   }
-  const card = cardIndex >= 0 ? segments[cardIndex] as StageCard : undefined;
-
-  let summarySource = "";
-  if (card) {
-    for (let i = cardIndex - 1; i >= 0; i--) {
-      const segment = segments[i];
-      if (segment.kind === "markdown" && segment.text.trim()) {
-        summarySource = segment.text;
-        break;
-      }
-    }
-  } else {
-    summarySource = segments
-      .flatMap((segment) => segment.kind === "markdown" ? [segment.text] : [])
-      .join("\n");
+  if (cardIndex < 0) {
+    const markdown = segments.flatMap((segment) => segment.kind === "markdown" ? [segment.text] : []).join("\n");
+    return { summary: "", markdown, card: undefined, liveCard: undefined };
   }
 
-  return { summary: card ? summarize(summarySource) : spokenText(summarySource), card, liveCard: undefined };
+  const card = segments[cardIndex] as StageCard;
+  const precedingProse = segments.slice(0, cardIndex).findLast((segment) => segment.kind === "markdown" && segment.text.trim());
+  const summary = precedingProse?.kind === "markdown" ? summarize(precedingProse.text) : "";
+  return { summary, card, liveCard: undefined };
 }
