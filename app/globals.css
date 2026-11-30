@@ -73,6 +73,24 @@
   }
 }
 
+@layer components {
+  .stage-grid {
+    display: grid;
+    width: 100%;
+    max-width: 64rem;
+    align-items: center;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (orientation: landscape) and (min-width: 640px) {
+    .stage-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+}
+
 /* Minimal prose styling for streamed markdown (no typography plugin). */
 @layer components {
   .md > * + * { margin-top: 0.75em; }

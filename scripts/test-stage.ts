@@ -44,20 +44,51 @@ test("the stage renders the assistant summary and primary card, not the user bub
   assert.ok(!stage.summary.includes("private"));
 });
 
-test("a new answer keeps the last card until its replacement starts streaming", () => {
-  const messages = [message("a1", "assistant", weather), message("u2", "user", "What should I bring?")];
-  assert.equal(selectStage(messages, true).card?.name, "weather");
+test("a reply without a card clears the stale card instead of pairing it with new prose", () => {
+  const stage = selectStage([
+    message("a1", "assistant", weather),
+    message("u2", "user", "What time is it?"),
+    message("a2", "assistant", "It is 3pm."),
+  ], false);
+  assert.equal(stage.summary, "It is 3pm.");
+  assert.equal(stage.card, undefined);
+});
 
-  messages.push(message("a2", "assistant", "Bring a light layer.", false));
-  const proseOnly = selectStage(messages, true);
-  assert.equal(proseOnly.summary, "Bring a light layer.");
-  assert.equal(proseOnly.card?.name, "weather");
+test("a later card replaces the earlier one and the summary comes from the same reply", () => {
+  const stage = selectStage([
+    message("a1", "assistant", weather),
+    message("u2", "user", "What should I bring?"),
+    message("a2", "assistant", list),
+  ], false);
+  assert.equal(stage.summary, "Bring a light layer.");
+  assert.equal(stage.card?.name, "list");
+  assert.equal(stage.card?.status, "closed");
+  assert.ok(!stage.summary.includes("Tokyo"));
+});
 
-  messages[2] = message("a2", "assistant", list, false);
-  const replacement = selectStage(messages, true);
-  assert.equal(replacement.card?.name, "list");
-  assert.equal(replacement.card?.status, "streaming");
-  assert.equal(replacement.summary, "Bring a light layer.");
+test("a multi-card reply pairs the selected card with its own summary", () => {
+  const stage = selectStage([
+    message("a1", "assistant", [
+      "Tokyo is mild, with a small chance of rain.",
+      "```card:weather",
+      '{"city":"Tokyo","temp":18,"condition":"partly-cloudy"}',
+      "```",
+      "Bring a light layer.",
+      "```card:list",
+      '{"title":"Bring","items":["Light jacket","Umbrella"]}',
+      "```",
+    ].join("\n")),
+  ], false);
+  assert.equal(stage.summary, "Bring a light layer.");
+  assert.equal(stage.card?.name, "list");
+  assert.ok(!stage.summary.includes("Tokyo"));
+});
+
+test("a card-only reply keeps the stage card without inventing a summary", () => {
+  const cardOnly = "```card:list\n{\"items\":[]}\n```";
+  const stage = selectStage([message("a1", "assistant", cardOnly)], false);
+  assert.equal(stage.summary, "");
+  assert.equal(stage.card?.name, "list");
 });
 
 test("spoken summaries contain at most three explicit lines and exclude card bodies", () => {
@@ -92,5 +123,11 @@ test("listening, waiting, speaking and errors have distinct stage states", () =>
   });
   assert.deepEqual(getStageStatus({ phase: "idle" }, false, new Error("Upstream unavailable")), {
     tone: "error", label: "Something went wrong", detail: "Upstream unavailable",
+  });
+});
+
+test("an unavailable voice browser is not an error state", () => {
+  assert.deepEqual(getStageStatus({ phase: "idle" }, false, undefined, "This browser does not support voice chat."), {
+    tone: "idle", label: "Voice unavailable", detail: "This browser does not support voice chat.",
   });
 });

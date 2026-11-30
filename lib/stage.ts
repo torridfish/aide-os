@@ -6,7 +6,10 @@ import type { VoiceState } from "./voice/loop.ts";
 export type StageTone = "idle" | "listening" | "waiting" | "speaking" | "error";
 
 export function getStageStatus(voice: VoiceState, busy: boolean, error?: Error, unavailable?: string) {
-  const notice = error?.message ?? voice.notice ?? unavailable;
+  if (unavailable) {
+    return { tone: "idle" as const, label: "Voice unavailable", detail: unavailable };
+  }
+  const notice = error?.message ?? voice.notice;
   if (notice) return { tone: "error" as const, label: "Something went wrong", detail: notice };
   if (voice.phase === "speaking") {
     return { tone: "speaking" as const, label: "Speaking", detail: "Reading the reply aloud…" };
@@ -39,23 +42,51 @@ function isStreaming(messages: UIMessage[], index: number, busy: boolean): boole
   return busy && index === messages.length - 1 && !partDone;
 }
 
-/** Select only public stage content; full user/assistant turns stay in history. */
-export function selectStage(messages: UIMessage[], busy: boolean): StageContent {
-  let summary = "";
-  let card: StageCard | undefined;
+function summarize(text: string): string {
+  return spokenText(text).split("\n").filter(Boolean).slice(0, 3).join("\n");
+}
 
+/**
+ * Select only public stage content from the latest assistant reply.
+ * When that reply contains a card, the summary is the prose that introduced
+ * that card, so the stage never pairs a card with unrelated text.
+ */
+export function selectStage(messages: UIMessage[], busy: boolean): StageContent {
+  let latestAssistant = -1;
   for (let i = messages.length - 1; i >= 0; i--) {
-    if (messages[i].role !== "assistant") continue;
-    const text = assistantText(messages[i]);
-    if (!summary && text) {
-      summary = spokenText(text).split("\n").filter(Boolean).slice(0, 3).join("\n");
+    if (messages[i].role === "assistant") {
+      latestAssistant = i;
+      break;
     }
-    if (!card) {
-      const segments = splitBlocks(text, { final: !isStreaming(messages, i, busy) });
-      card = segments.filter((segment): segment is StageCard => segment.kind === "card").at(-1);
+  }
+  if (latestAssistant === -1) return { summary: "", card: undefined };
+
+  const text = assistantText(messages[latestAssistant]);
+  const segments = splitBlocks(text, { final: !isStreaming(messages, latestAssistant, busy) });
+
+  let cardIndex = -1;
+  for (let i = segments.length - 1; i >= 0; i--) {
+    if (segments[i].kind === "card") {
+      cardIndex = i;
+      break;
     }
-    if (summary && card) break;
+  }
+  const card = cardIndex >= 0 ? segments[cardIndex] as StageCard : undefined;
+
+  let summarySource = "";
+  if (card) {
+    for (let i = cardIndex - 1; i >= 0; i--) {
+      const segment = segments[i];
+      if (segment.kind === "markdown" && segment.text.trim()) {
+        summarySource = segment.text;
+        break;
+      }
+    }
+  } else {
+    summarySource = segments
+      .flatMap((segment) => segment.kind === "markdown" ? [segment.text] : [])
+      .join("\n");
   }
 
-  return { summary, card };
+  return { summary: summarize(summarySource), card };
 }

@@ -53,11 +53,12 @@ export default function AssistantPage() {
     loop?.stop();
     void sendMessage({ text });
     setInput("");
+    setPanel(null);
   };
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-[#f4f6f2] text-[#25332e]">
-      <header className="relative z-10 flex min-h-20 items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+      <header className="relative z-10 flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-xl bg-[#285f4f] text-sm font-semibold text-white" aria-hidden>
             m
@@ -89,7 +90,7 @@ export default function AssistantPage() {
 
       <Stage content={stage} busy={busy} />
 
-      <nav aria-label="Assistant controls" className="relative z-10 flex justify-center px-4 pb-6 pt-3 sm:pb-8">
+      <nav aria-label="Assistant controls" className="relative z-20 flex justify-center px-3 pb-3 pt-2">
         <div className="grid w-full max-w-md grid-cols-3 gap-2 rounded-[1.75rem] border border-[#dfe5df] bg-white/75 p-2 shadow-[0_16px_50px_rgba(40,64,52,0.08)] backdrop-blur-xl">
           <button
             type="button"

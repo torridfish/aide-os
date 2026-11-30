@@ -29,7 +29,7 @@ export function ConversationPanel({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    dialog.showModal();
+    dialog.show();
     return () => dialog.close();
   }, []);
 
@@ -37,20 +37,29 @@ export function ConversationPanel({
     if (mode === "keyboard") inputRef.current?.focus();
   }, [mode]);
 
+  const title = mode === "keyboard" ? "Ask md2ui" : "History";
+  const label = mode === "keyboard" ? "Message md2ui" : "Conversation history";
+
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Conversation"
-      className="fixed inset-y-0 right-0 m-0 ml-auto flex h-dvh max-h-dvh w-full max-w-md flex-col overflow-hidden bg-[#f8f9f6] p-0 text-[#25332e] shadow-2xl backdrop:bg-[#17231e]/35 backdrop:backdrop-blur-sm"
+      aria-label={label}
+      className="fixed top-0 right-0 bottom-24 z-10 m-0 ml-auto flex h-[calc(100dvh-6rem)] max-h-[calc(100dvh-6rem)] w-full max-w-md flex-col overflow-hidden bg-[#f8f9f6] p-0 text-[#25332e] shadow-2xl"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
       }}
     >
       <header className="flex min-h-20 items-center justify-between border-b border-[#dfe4df] px-5">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#7a847e]">Your conversation</p>
-          <h2 className="mt-1 text-xl font-medium tracking-tight">History</h2>
+          <h2 className="mt-1 text-xl font-medium tracking-tight">{title}</h2>
         </div>
         <button
           type="button"
