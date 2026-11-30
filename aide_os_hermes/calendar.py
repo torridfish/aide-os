@@ -16,7 +16,7 @@ def main(start, days):
     datetime.date.fromisoformat(start)
     home = Path(os.environ.get("HERMES_HOME", str(Path.home() / ".hermes")))
     script = home / "skills/productivity/google-workspace/scripts/google_api.py"
-    ids = [value.strip() for value in os.environ.get("MD2UI_CALENDAR_IDS", "primary").split(",") if value.strip()]
+    ids = [value.strip() for value in os.environ.get("AIDE_OS_CALENDAR_IDS", "primary").split(",") if value.strip()]
     if not ids or len(ids) > 5:
         raise ValueError("Configure one to five calendar IDs")
     events = []

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { splitBlocks } from "@/lib/md2ui/split-blocks";
+import { splitBlocks } from "@/lib/aide-os/split-blocks";
 import { CardBlock } from "./cards/card-block";
 import { Markdown } from "./markdown";
 

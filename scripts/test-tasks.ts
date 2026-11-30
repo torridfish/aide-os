@@ -44,7 +44,7 @@ test("empty, overlong and oversized checklists fail closed or stay honest", () =
 });
 
 test("taskTools stays disabled by default until opted in, sets demo=true, and honors failure switch", async () => {
-  delete process.env.MD2UI_ENABLE_TASKS;
+  delete process.env.AIDE_OS_ENABLE_TASKS;
   assert.equal(taskTools(undefined), undefined);
   assert.equal(taskTools("demo"), undefined);
   assert.equal(taskTools("hermes"), undefined);
@@ -57,12 +57,12 @@ test("taskTools stays disabled by default until opted in, sets demo=true, and ho
   assert.equal(ok.ok, true);
   assert.equal(ok.demo, true);
   assert.ok(ok.tasks.length >= 2);
-  process.env.MD2UI_TASKS_DEMO_FAIL = "1";
+  process.env.AIDE_OS_TASKS_DEMO_FAIL = "1";
   try {
     const failed = taskResult.parse(await tools.getTasks.execute!({}, { toolCallId: "t2", messages: [] }));
     assert.deepEqual(failed, { ok: false, demo: true });
   } finally {
-    delete process.env.MD2UI_TASKS_DEMO_FAIL;
+    delete process.env.AIDE_OS_TASKS_DEMO_FAIL;
   }
 });
 
@@ -126,10 +126,10 @@ test("voice reads validated getTasks output instead of contradictory model prose
   );
 });
 
-test("md2ui_hermes.tasks parses headers, paginates, supports direct document ID and rejects write tools", () => {
+test("aide_os_hermes.tasks parses headers, paginates, supports direct document ID and rejects write tools", () => {
   const script = `
 import json
-import md2ui_hermes.tasks as t
+import aide_os_hermes.tasks as t
 
 calls = []
 def fake_call(name, args):
@@ -172,14 +172,14 @@ no_date = t.fetch_tasks("nodate", call=lambda n, a: "[nodate] 筆記\\nin: team 
 assert no_date["updated"] is None
 
 import os
-os.environ["MD2UI_MAGPIE_HUB"] = "https://example.com/mcp"
+os.environ["AIDE_OS_MAGPIE_HUB"] = "https://example.com/mcp"
 try:
     t._hub_url()
     raise AssertionError("remote hub must be rejected")
 except ValueError:
     pass
 finally:
-    os.environ.pop("MD2UI_MAGPIE_HUB", None)
+    os.environ.pop("AIDE_OS_MAGPIE_HUB", None)
 
 print("OK")
 `;

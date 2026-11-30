@@ -61,7 +61,7 @@ export default function TasksPreviewPage() {
     <main className="mx-auto flex h-dvh max-w-2xl flex-col">
       <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <div>
-          <h1 className="font-semibold tracking-tight">md2ui · Tasks</h1>
+          <h1 className="font-semibold tracking-tight">Aide OS · Tasks</h1>
           <p role="status" className="text-muted-foreground text-sm">
             {loop?.unavailable ? `${loop.unavailable} You can type a message.` : voice.notice ?? voiceLabels[voice.phase]}
           </p>
@@ -118,7 +118,7 @@ export default function TasksPreviewPage() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Message md2ui"
+          placeholder="Message Aide OS"
           className="bg-background focus-visible:ring-ring/50 min-w-0 flex-1 rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
           aria-label="Message"
         />

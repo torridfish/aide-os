@@ -40,8 +40,8 @@ export function ConversationPanel({
     if (mode === "keyboard") inputRef.current?.focus();
   }, [mode]);
 
-  const title = mode === "keyboard" ? "Ask md2ui" : "History";
-  const label = mode === "keyboard" ? "Message md2ui" : "Conversation history";
+  const title = mode === "keyboard" ? "Ask Aide OS" : "History";
+  const label = mode === "keyboard" ? "Message Aide OS" : "Conversation history";
 
   return (
     <dialog
@@ -126,7 +126,7 @@ export function ConversationPanel({
             ref={inputRef}
             value={input}
             onChange={(event) => onInput(event.target.value)}
-            placeholder="Ask md2ui anything"
+            placeholder="Ask Aide OS anything"
             className="min-h-8 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-[#8a948e]"
             aria-label="Message"
           />

@@ -11,11 +11,11 @@ MAX_PAGES = 10
 
 
 def _hub_url():
-    url = os.environ.get("MD2UI_MAGPIE_HUB", DEFAULT_HUB).strip()
+    url = os.environ.get("AIDE_OS_MAGPIE_HUB", DEFAULT_HUB).strip()
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme in ("http", "https") and parsed.hostname in ("127.0.0.1", "localhost", "::1"):
         return url
-    raise ValueError("MD2UI_MAGPIE_HUB must use a loopback http/https URL")
+    raise ValueError("AIDE_OS_MAGPIE_HUB must use a loopback http/https URL")
 
 
 def _key():
@@ -129,7 +129,7 @@ def fetch_tasks(document=None, call=_call):
 
 
 def main():
-    payload = fetch_tasks(os.environ.get("MD2UI_TASKS_DOCUMENT"))
+    payload = fetch_tasks(os.environ.get("AIDE_OS_TASKS_DOCUMENT"))
     print(json.dumps(payload, ensure_ascii=False))
 
 

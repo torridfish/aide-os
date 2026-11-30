@@ -6,7 +6,7 @@ const run = promisify(execFile);
 const ROOT = process.cwd();
 
 export async function runHermesModule(module: string, values: string[], signal?: AbortSignal): Promise<unknown> {
-  const hermes = process.env.MD2UI_HERMES_BIN || "hermes";
+  const hermes = process.env.AIDE_OS_HERMES_BIN || "hermes";
   const resolved = await run(hermes, ["--print-runtime-command", "--module", module, ...values], {
     cwd: ROOT, timeout: 10000, maxBuffer: 65536, signal,
   });

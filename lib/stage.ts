@@ -1,5 +1,5 @@
 import type { UIMessage } from "ai";
-import { splitBlocks, type Segment } from "./md2ui/split-blocks.ts";
+import { splitBlocks, type Segment } from "./aide-os/split-blocks.ts";
 import { spokenCalendar } from "./live/calendar-speech.ts";
 import { spokenPrice } from "./live/speech.ts";
 import { spokenText } from "./voice/spoken-text.ts";

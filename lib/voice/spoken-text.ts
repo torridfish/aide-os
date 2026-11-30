@@ -2,7 +2,7 @@ import type { Nodes } from "mdast";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { splitBlocks } from "../md2ui/split-blocks.ts";
+import { splitBlocks } from "../aide-os/split-blocks.ts";
 
 const markdown = unified().use(remarkParse).use(remarkGfm);
 

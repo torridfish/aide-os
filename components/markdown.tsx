@@ -3,7 +3,7 @@
 import { memo } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { isAllowedImageSrc } from "@/lib/md2ui/security";
+import { isAllowedImageSrc } from "@/lib/aide-os/security";
 
 const components: Components = {
   // Remote images only from an explicit allowlist (empty by default).
