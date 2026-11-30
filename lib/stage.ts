@@ -17,23 +17,23 @@ export function getStageStatus(
   const notice = error?.message ?? voice.notice;
   if (notice) return { tone: "error" as const, label: "發生錯誤", detail: notice };
   if (voice.phase === "speaking") {
-    return { tone: "speaking" as const, label: "朗讀中", detail: "正在朗讀回覆…" };
+    return { tone: "speaking" as const, label: "朗讀中" };
   }
   if (chatStatus === "streaming") {
-    return { tone: "waiting" as const, label: "回覆中", detail: "正在接收回覆…" };
+    return { tone: "waiting" as const, label: "回覆中" };
   }
   if (chatStatus === "submitted" || voice.phase === "thinking") {
-    return { tone: "waiting" as const, label: "思考中", detail: "正在準備回覆…" };
+    return { tone: "waiting" as const, label: "思考中" };
   }
   if (voice.phase === "listening" || voice.phase === "starting" || voice.phase === "restarting") {
-    const detail = voice.phase === "listening" ? "直接說就好，我在聽。"
+    const label = voice.phase === "listening" ? "聆聽中"
       : voice.phase === "starting" ? "正在開啟麥克風…" : "準備繼續聆聽…";
-    return { tone: "listening" as const, label: "聆聽中", detail };
+    return { tone: "listening" as const, label };
   }
   if (unavailable) {
     return { tone: "error" as const, label: "語音不可用", detail: unavailable };
   }
-  return { tone: "idle" as const, label: "就緒", detail: "點麥克風或直接打字開始。" };
+  return { tone: "idle" as const, label: "就緒" };
 }
 
 export type StageCard = Extract<Segment, { kind: "card" }>;

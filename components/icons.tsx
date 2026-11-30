@@ -8,11 +8,9 @@ export type IconName =
   | "close"
   | "droplet"
   | "history"
-  | "keyboard"
   | "list"
   | "mic-off"
   | "microphone"
-  | "send"
   | "stop"
   | "trending"
   | "weather-cloudy"
@@ -61,12 +59,6 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
         <path d="M3 3v5h5M12 7v5l3 2" />
       </>
     ),
-    keyboard: (
-      <>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="M7 9h.01M11 9h.01M15 9h.01M17 9h.01M7 13h.01M11 13h.01M15 13h.01M17 13h.01M8 16h8" />
-      </>
-    ),
     list: (
       <>
         <path d="M9 7h11M9 12h11M9 17h11" />
@@ -80,12 +72,6 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
       </>
     ),
     microphone,
-    send: (
-      <>
-        <path d="m22 2-7 20-4-9-9-4Z" />
-        <path d="M22 2 11 13" />
-      </>
-    ),
     stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
     trending: (
       <>

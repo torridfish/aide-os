@@ -1,25 +1,11 @@
 "use client";
 
+import { useEffect, useId, useRef, useState } from "react";
 import { CalendarCard } from "@/components/cards/calendar-card";
 import { CardBlock } from "@/components/cards/card-block";
 import { PriceCard } from "@/components/cards/price-card";
 import type { StageContent, StageTone } from "@/lib/stage";
 import { cn } from "@/lib/utils";
-
-const SUGGESTIONS = [
-  { label: "東京天氣", prompt: "東京現在天氣如何？" },
-  { label: "台積電股價", prompt: "台積電 2330 現在多少錢？" },
-  { label: "今天行程", prompt: "今天有什麼行程？" },
-  { label: "待辦清單", prompt: "我現在有什麼待辦？" },
-];
-
-export const statusColors: Record<StageTone, string> = {
-  idle: "bg-[var(--status-idle)]",
-  listening: "bg-[var(--status-listening)]",
-  waiting: "bg-[var(--status-waiting)]",
-  speaking: "bg-[var(--status-speaking)]",
-  error: "bg-[var(--status-error)]",
-};
 
 function VoiceWave({ colorClass = "bg-white" }: { colorClass?: string }) {
   return (
@@ -36,17 +22,37 @@ export function Stage({
   busy,
   tone = "idle",
   dimmed = false,
-  onPrompt,
+  showMicrophoneHint = true,
   onRetry,
 }: {
   content: StageContent;
   busy: boolean;
   tone?: StageTone;
   dimmed?: boolean;
-  onPrompt?: (text: string) => void;
+  showMicrophoneHint?: boolean;
   onRetry?: () => void;
 }) {
+  const stageRef = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const replyRef = useRef<HTMLDivElement>(null);
+  const replyRegionId = useId();
+  const [overflows, setOverflows] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const { card, liveCard, summary } = content;
+  const hasReply = Boolean(card || liveCard || summary);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const reply = replyRef.current;
+    if (!hasReply || !stage || !reply) return;
+
+    const measure = () => setOverflows(reply.scrollHeight > stage.clientHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    observer.observe(reply);
+    measure();
+    return () => observer.disconnect();
+  }, [hasReply]);
   const cardPending =
     (card && card.status === "streaming") ||
     (liveCard && liveCard.state !== "output-available" && liveCard.state !== "output-error");
@@ -63,60 +69,70 @@ export function Stage({
 
   return (
     <section
+      ref={stageRef}
       aria-label="助理舞台"
       data-testid="voice-stage"
       className={cn(
-        "relative flex min-h-0 flex-1 overflow-hidden transition-opacity duration-200",
+        "relative flex min-h-0 flex-1 flex-col overflow-hidden transition-opacity duration-200",
         dimmed && "opacity-35",
       )}
     >
       <div
+        id={replyRegionId}
+        ref={scrollRef}
         data-testid="voice-stage-scroll"
-        className="relative flex h-full w-full flex-col items-center overflow-y-auto px-4 py-3 sm:px-6 lg:px-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)]"
+        className={cn(
+          "relative flex min-h-0 w-full flex-1 flex-col items-center px-4 py-3 sm:px-6 lg:px-10",
+          hasReply && overflows && !expanded
+            ? "overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)]"
+            : "overflow-y-auto",
+        )}
       >
-        {primaryCard ? (
-          <div className={cn("stage-content-wrap relative w-full", (summary || cardPending) && "stage-grid")}>
-            <div data-testid="stage-primary-card" className="mx-auto w-full max-w-md">
-              {primaryCard}
-            </div>
-            {(summary || cardPending) && (
-              <div className="stage-summary mx-auto w-full max-w-md sm:max-w-none">
-                <div className="mb-2.5 flex min-h-4 items-center gap-2.5">
-                  {cardPending && (
-                    <span className="size-2 shrink-0 animate-pulse rounded-full bg-[var(--status-waiting)]" aria-hidden />
-                  )}
-                  <p className={cn("eyebrow", isSpeaking && "text-[var(--status-speaking)]")}>
-                    {cardPending ? "正在生成卡片" : isSpeaking ? "朗讀中" : "摘要"}
-                  </p>
-                  {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
+        {hasReply ? (
+          <div ref={replyRef} className="my-auto flex w-full shrink-0 justify-center">
+            {primaryCard ? (
+              <div className={cn("relative w-full", (summary || cardPending) && "stage-grid")}>
+                <div data-testid="stage-primary-card" className="mx-auto w-full max-w-md">
+                  {primaryCard}
                 </div>
-                {summary ? (
-                  <p
-                    className={cn(
-                      "whitespace-pre-line text-pretty text-base font-normal leading-relaxed text-foreground sm:text-lg",
-                      cardPending && "opacity-75",
+                {(summary || cardPending) && (
+                  <div className="stage-summary mx-auto w-full max-w-md sm:max-w-none">
+                    <div className="mb-2.5 flex min-h-4 items-center gap-2.5">
+                      {cardPending && (
+                        <span className="size-2 shrink-0 animate-pulse rounded-full bg-[var(--status-waiting)]" aria-hidden />
+                      )}
+                      <p className={cn("eyebrow", isSpeaking && "text-[var(--status-speaking)]")}>
+                        {cardPending ? "正在生成卡片" : isSpeaking ? "朗讀中" : "摘要"}
+                      </p>
+                      {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
+                    </div>
+                    {summary ? (
+                      <p className={cn(
+                        "whitespace-pre-line text-pretty text-base font-normal leading-relaxed text-foreground [overflow-wrap:anywhere] sm:text-lg",
+                        cardPending && "opacity-75",
+                      )}>
+                        {summary}
+                      </p>
+                    ) : busy && (
+                      <div aria-label="正在準備摘要" className="space-y-2.5 py-1">
+                        <div className="h-4 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
+                        <div className="h-4 w-4/5 animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
+                      </div>
                     )}
-                  >
-                    {summary}
-                  </p>
-                ) : busy && (
-                  <div aria-label="正在準備摘要" className="space-y-2.5 py-1">
-                    <div className="h-4 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
-                    <div className="h-4 w-4/5 animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
                   </div>
                 )}
               </div>
+            ) : (
+              <div className="relative w-full max-w-2xl text-left">
+                <div className="mb-3 inline-flex items-center gap-2">
+                  <p className="eyebrow">{isSpeaking ? "朗讀中" : "摘要"}</p>
+                  {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
+                </div>
+                <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground [overflow-wrap:anywhere] sm:text-2xl">
+                  {summary}
+                </p>
+              </div>
             )}
-          </div>
-        ) : summary ? (
-          <div className="stage-content-wrap relative max-w-2xl text-left">
-            <div className="mb-3 inline-flex items-center gap-2">
-              <p className="eyebrow">{isSpeaking ? "朗讀中" : "摘要"}</p>
-              {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
-            </div>
-            <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl">
-              {summary}
-            </p>
           </div>
         ) : (
           <div className="relative my-auto flex max-w-xl flex-col items-center px-3 text-center">
@@ -150,30 +166,32 @@ export function Stage({
               {isListening ? "正在聆聽" : "常駐助理"}
             </p>
             <h1 className="text-balance text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2.25rem]">
-              {isListening ? "我在聽…" : "需要我做什麼？"}
+              {isListening ? "我在聽…" : busy ? "正在準備回覆…" : "需要我做什麼？"}
             </h1>
-            <p className="mt-2.5 max-w-md text-balance text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-              {isListening
-                ? "直接說出來就好：天氣、股價或今天的行程都可以問。"
-                : "可以問天氣、股價、行程或待辦。對話不會留在畫面上。"}
-            </p>
-            {onPrompt && (
-              <div className="mt-6 grid w-full max-w-xs grid-cols-2 gap-2 sm:max-w-md sm:grid-cols-4">
-                {SUGGESTIONS.map(({ label, prompt }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => onPrompt(prompt)}
-                    className="rounded-xl border border-border bg-white/85 px-3 py-2 text-xs font-medium text-foreground/85 transition hover:border-primary/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+            {!busy && showMicrophoneHint && (
+              <p className="mt-2.5 max-w-md text-balance text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                {isListening
+                  ? "直接說出來就好，可以問天氣、股價或行程。"
+                  : "點麥克風開口提問。"}
+              </p>
             )}
           </div>
         )}
       </div>
+      {hasReply && overflows && (
+        <button
+          type="button"
+          aria-controls={replyRegionId}
+          aria-expanded={expanded}
+          onClick={() => {
+            if (expanded && scrollRef.current) scrollRef.current.scrollTop = 0;
+            setExpanded(!expanded);
+          }}
+          className="min-h-11 shrink-0 self-center rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {expanded ? "收合回覆" : "展開回覆"}
+        </button>
+      )}
     </section>
   );
 }

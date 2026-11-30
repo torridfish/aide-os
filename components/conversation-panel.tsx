@@ -15,12 +15,7 @@ interface ConversationPanelProps {
   busy: boolean;
   submitted: boolean;
   error?: Error;
-  input: string;
-  mode: "history" | "keyboard";
   bottomRef: RefObject<HTMLDivElement | null>;
-  onInput: (value: string) => void;
-  onSubmit: (event: React.FormEvent) => void;
-  onStop: () => void;
   onClose: () => void;
 }
 
@@ -31,10 +26,9 @@ const timeLabel = (epoch: number) =>
   new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(epoch));
 
 export function ConversationPanel({
-  messages, times, busy, submitted, error, input, mode, bottomRef, onInput, onSubmit, onStop, onClose,
+  messages, times, busy, submitted, error, bottomRef, onClose,
 }: ConversationPanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -42,13 +36,6 @@ export function ConversationPanel({
     dialog.show();
     return () => dialog.close();
   }, []);
-
-  useEffect(() => {
-    if (mode === "keyboard") inputRef.current?.focus();
-  }, [mode]);
-
-  const title = mode === "keyboard" ? "詢問 Aide OS" : "對話紀錄";
-  const label = mode === "keyboard" ? "輸入訊息" : "對話紀錄";
 
   return (
     <>
@@ -59,7 +46,7 @@ export function ConversationPanel({
       />
       <dialog
         ref={dialogRef}
-        aria-label={label}
+        aria-label="對話紀錄"
         className="panel-dialog fixed z-40 m-0 flex flex-col overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)] p-0 text-foreground shadow-[0_24px_60px_rgba(20,34,29,0.18)]"
         onCancel={(event) => {
           event.preventDefault();
@@ -73,7 +60,7 @@ export function ConversationPanel({
         }}
       >
         <header className="sticky top-0 z-10 flex min-h-12 shrink-0 items-center justify-between border-b border-border bg-[var(--surface-elevated)] px-4 py-2">
-          <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
+          <h2 className="text-[15px] font-semibold tracking-tight text-foreground">對話紀錄</h2>
           <button
             type="button"
             aria-label="關閉對話"
@@ -93,7 +80,7 @@ export function ConversationPanel({
             <div className="my-auto flex flex-col items-center px-4 text-center">
               <p className="text-[15px] font-semibold text-foreground">尚無訊息</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                在下方輸入，開始一段私人對話。
+                開始語音對話後，訊息會出現在這裡。
               </p>
             </div>
           )}
@@ -155,37 +142,6 @@ export function ConversationPanel({
           <div ref={bottomRef} />
         </section>
 
-        <form onSubmit={onSubmit} className="shrink-0 border-t border-border bg-white/85 p-2.5">
-          <div className="flex items-center gap-2 rounded-xl border border-input bg-white p-1.5 shadow-xs focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(event) => onInput(event.target.value)}
-              placeholder="問 Aide OS 任何問題"
-              className="min-h-8 min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              aria-label="訊息輸入"
-            />
-            {busy ? (
-              <button
-                type="button"
-                onClick={onStop}
-                aria-label="停止回覆"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground transition hover:bg-accent"
-              >
-                <Icon name="stop" className="size-4" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                aria-label="送出訊息"
-                disabled={!input.trim()}
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
-              >
-                <Icon name="send" className="size-4" />
-              </button>
-            )}
-          </div>
-        </form>
       </dialog>
     </>
   );
