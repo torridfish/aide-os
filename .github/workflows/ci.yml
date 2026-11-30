@@ -41,6 +41,9 @@ jobs:
       - name: Unit tests (parser)
         run: npm run test:parser
 
+      - name: Unit tests (theme presets)
+        run: npm run test:theme
+
       - name: Unit tests (M2 voice)
         run: npm run test:m2
 
