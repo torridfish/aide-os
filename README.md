@@ -47,7 +47,7 @@ The renderer uses a component registry and a Zod schema for each supported card.
 
 ## Requirements
 
-- Node.js 22.18 or later. CI tests Node.js 22.
+- Node.js 22.18 or later. CI tests Node.js 22.18.0.
 - npm.
 - Python 3 for the M3 unit tests.
 - A Chromium-based browser with Web Speech API support for voice input and output. The main stage accepts voice input only. Browser support varies. Use HTTPS on a phone because microphone access requires a secure context.
@@ -139,7 +139,7 @@ Stop `npm run dev` before you run the E2E scripts. Each script starts local serv
 
 ## Continuous integration
 
-GitHub Actions runs on pull requests and pushes to `main`. It installs dependencies with `npm ci`, then runs type checking, unit tests, a production build, and the mock browser tests. The E2E tests run sequentially. CI does not run the `live:*` scripts. It uploads E2E logs and screenshots as an artifact when files exist.
+GitHub Actions runs on pull requests and pushes to `main` or `ci/**` branches. It installs dependencies with `npm ci`, then runs type checking, unit tests, a production build, and the mock browser tests. The E2E tests run sequentially. CI does not run the `live:*` scripts. It uploads E2E logs and screenshots as an artifact when files exist.
 
 See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the workflow.
 
