@@ -95,7 +95,7 @@ try {
     await card.getByText("3 分鐘前", { exact: true }).waitFor();
     assert.equal(await updated.getAttribute("datetime"), "2025-01-02T13:30:00+08:00");
     assert.equal(await updated.getAttribute("title"), "2025年1月2日 下午1:30");
-    await stage.getByText("台積電 2330 成交 123.45 元，下午1:30 更新。").waitFor();
+    await stage.getByText("台積電 2330 成交 123.45 元。", { exact: true }).waitFor();
     await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
     await card.scrollIntoViewIfNeeded();
