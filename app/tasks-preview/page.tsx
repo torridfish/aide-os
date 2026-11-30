@@ -102,7 +102,7 @@ export default function TasksPreviewPage() {
             </div>
           );
         })}
-        {status === "submitted" && <p className="text-muted-foreground animate-pulse text-sm">…</p>}
+        {status === "submitted" && <p className="text-muted-foreground text-sm motion-safe:animate-pulse">…</p>}
         {error && <p role="alert" className="text-destructive text-sm">{error.message}</p>}
         <div ref={bottomRef} />
       </section>

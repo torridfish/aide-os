@@ -219,6 +219,19 @@ test("prose without a card preserves Markdown lists, code and tables", () => {
   assert.equal(stage.card, undefined);
 });
 
+test("a Markdown reply keeps raw HTML, scripts and remote images out of the stage text", () => {
+  const markdown = [
+    "安全回覆。",
+    '<img src=x onerror="alert(1)">',
+    "<script>alert('x')</script>",
+    "![remote](https://example.test/tracker.png)",
+    "[bad](javascript:alert(1))",
+  ].join("\n\n");
+  const stage = selectStage([message("a1", "assistant", markdown)], false);
+  assert.equal(stage.markdown, markdown);
+  assert.equal(stage.card, undefined);
+});
+
 test("a text-only reply clears a stale live card", () => {
   const output = { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: null };
   const stage = selectStage([
