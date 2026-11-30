@@ -3,6 +3,7 @@
 import { Chat, useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
+import { hasSuccessfulPrice } from "@/lib/live/price";
 import { PriceCard } from "@/components/cards/price-card";
 import { MessageContent } from "@/components/message-content";
 import { cn } from "@/lib/utils";
@@ -108,7 +109,7 @@ export default function ChatPage() {
                     <PriceCard key={pi} state={part.state} output={part.output} />
                   ) : null,
                 )}
-                {hasPrice && <p className="text-muted-foreground text-sm">成交價已顯示於上方。</p>}
+                {hasSuccessfulPrice(m.parts) && <p className="text-muted-foreground text-sm">成交價已顯示於上方。</p>}
               </div>
             </div>
           );

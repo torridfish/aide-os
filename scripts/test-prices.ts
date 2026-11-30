@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseQuote } from "../lib/live/price.ts";
+import { hasSuccessfulPrice, parseQuote } from "../lib/live/price.ts";
 import { priceTools } from "../lib/live/tools.ts";
 import { spokenPrice } from "../lib/live/speech.ts";
 
@@ -32,6 +32,15 @@ test("demo never supplies a different instrument and live errors are logged", as
     await live.execute!({ symbol: "2330" }, { toolCallId: "t", messages: [], abortSignal: controller.signal });
   });
   delete process.env.MD2UI_HERMES_BIN;
+});
+
+test("confirmation requires an available, valid and successful quote", () => {
+  const output = { ok: true, demo: false, symbol: "2330", name: "台積電", price: 2280, currency: "TWD", asOf: null };
+  const part = { type: "tool-getPrice", state: "output-available", output };
+  assert.equal(hasSuccessfulPrice([part]), true);
+  assert.equal(hasSuccessfulPrice([{ ...part, state: "input-available" }]), false);
+  assert.equal(hasSuccessfulPrice([{ ...part, output: { ...output, ok: false } }]), false);
+  assert.equal(hasSuccessfulPrice([{ ...part, output: { wrong: true } }]), false);
 });
 
 test("voice summary uses the checked result, source time and demo label", () => {

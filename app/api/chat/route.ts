@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     tools,
     stopWhen: stepCountIs(tools ? 2 : 1),
     prepareStep: ({ stepNumber }) => stepNumber > 0 ? { toolChoice: "none" } : {},
-    system: tools ? SYSTEM_PROMPT + "\nFor TWSE price questions call getPrice. Summarize its result for speech, naming demo data explicitly. Never guess a price or emit a price block. If unavailable, say so." : SYSTEM_PROMPT,
+    system: tools ? SYSTEM_PROMPT + "\nFor TWSE price questions call getPrice. The page and speech render its checked result directly. Never guess a price or emit a price block." : SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
     abortSignal: req.signal,
   });
