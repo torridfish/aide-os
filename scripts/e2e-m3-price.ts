@@ -1,0 +1,98 @@
+/** Isolated M3 browser acceptance: mock model + demo quote fixture only. */
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import net from "node:net";
+import { chromium } from "playwright-core";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const OUT = `${ROOT}.e2e`;
+mkdirSync(OUT, { recursive: true });
+const children: ChildProcess[] = [];
+
+function freePort() {
+  return new Promise<number>((resolve, reject) => {
+    const s = net.createServer();
+    s.listen(0, "127.0.0.1", () => {
+      const port = (s.address() as net.AddressInfo).port;
+      s.close(() => resolve(port));
+    });
+    s.on("error", reject);
+  });
+}
+function start(command: string, args: string[], env: Record<string, string>) {
+  const child = spawn(command, args, { cwd: ROOT, env: { ...process.env, ...env }, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  const logs: string[] = [];
+  child.stdout.on("data", (d) => logs.push(String(d)));
+  child.stderr.on("data", (d) => logs.push(String(d)));
+  (child as ChildProcess & { logs: string[] }).logs = logs;
+  children.push(child);
+  return child;
+}
+function cleanup() { for (const child of children) try { process.kill(-child.pid!, "SIGTERM"); } catch {} }
+process.on("exit", cleanup);
+async function waitFor(url: string) {
+  for (let i = 0; i < 240; i++) {
+    try { if ((await fetch(url)).status < 500) return; } catch {}
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`Timed out waiting for ${url}`);
+}
+
+try {
+  const mockPort = await freePort();
+  const appPort = await freePort();
+  start(process.execPath, ["scripts/mock-openai.mjs"], { MOCK_PORT: String(mockPort), MOCK_DELAY_MS: "8" });
+  await waitFor(`http://127.0.0.1:${mockPort}/v1/models`);
+  start(`${ROOT}node_modules/.bin/next`, ["dev", "--port", String(appPort), "--hostname", "127.0.0.1"], {
+    MD2UI_LIVE_MODE: "demo", MD2UI_BASE_URL: `http://127.0.0.1:${mockPort}/v1`,
+    MD2UI_MODEL: "mock-model", NEXT_TELEMETRY_DISABLED: "1",
+  });
+  await waitFor(`http://127.0.0.1:${appPort}/`);
+  const url = `http://127.0.0.1:${appPort}/api/chat`;
+  const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+    id: "price", messages: [{ id: "u", role: "user", parts: [{ type: "text", text: "台積電 2330 現在多少錢？" }] }],
+  }) });
+  assert.equal(response.status, 200);
+  const stream = await response.text();
+  writeFileSync(`${OUT}/m3-price-stream.txt`, stream);
+  const events = stream.split("\n").filter((l) => l.startsWith("data: ")).map((l) => l.slice(6)).filter((l) => l !== "[DONE]").map((l) => JSON.parse(l));
+  const input = events.find((e) => e.type === "tool-input-available");
+  const output = events.find((e) => e.type === "tool-output-available");
+  assert.deepEqual(input?.input, { symbol: "2330" });
+  assert.deepEqual(output?.output, { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: "2025-01-02T13:30:00+08:00" });
+
+  const executablePath = process.env.MD2UI_CHROMIUM || chromium.executablePath();
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto(`http://127.0.0.1:${appPort}/`);
+    await page.getByRole("textbox", { name: "Message" }).fill("台積電 2330 現在多少錢？");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    const card = page.getByLabel("成交價");
+    await card.getByText("123.45 TWD / 股").waitFor({ timeout: 3000 }).catch(async (e) => {
+      await page.screenshot({ path: `${OUT}/m3-price-failure.png`, fullPage: true });
+      console.error(await page.locator("body").innerText());
+      console.error(await card.evaluate((el) => ({ html: el.outerHTML, size: el.getBoundingClientRect().toJSON(), display: getComputedStyle(el).display, visibility: getComputedStyle(el).visibility })));
+      throw e;
+    });
+    await card.getByText("模擬資料 · 2330").waitFor();
+    await card.getByText("2025-01-02 13:30:00+08:00").waitFor();
+    await page.getByText("查詢結果已顯示。").waitFor();
+    await card.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${OUT}/m3-price-mobile.png`, fullPage: true });
+    assert.equal(await card.getByText("123.45 TWD / 股").isVisible(), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, card: await card.innerText(), screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));
+  } finally { await browser.close(); }
+} catch (error) {
+  console.error(error);
+  for (const child of children) console.error((child as ChildProcess & { logs?: string[] }).logs?.join("").slice(-3000));
+  process.exitCode = 1;
+} finally {
+  cleanup();
+  process.exit(process.exitCode ?? 0);
+}

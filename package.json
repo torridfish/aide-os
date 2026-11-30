@@ -11,7 +11,9 @@
     "mock:openai": "node scripts/mock-openai.mjs",
     "test:m2": "node --test scripts/test-m2.ts",
     "test:parser": "node scripts/test-parser.ts",
-    "e2e:m1": "node scripts/e2e-m1.ts"
+    "e2e:m1": "node scripts/e2e-m1.ts",
+    "test:m3": "node --test scripts/test-prices.ts",
+    "e2e:m3:price": "node scripts/e2e-m3-price.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^1.0.65",
@@ -36,6 +38,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "playwright-core": "^1.64.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3"
   }

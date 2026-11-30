@@ -1,5 +1,6 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
+import { priceTools } from "@/lib/live/tools";
 import { buildSystemPrompt } from "@/lib/cards/prompt";
 
 export const runtime = "nodejs";
@@ -39,9 +40,13 @@ export async function POST(req: Request) {
     apiKey: apiKey || undefined,
   });
 
+  const tools = priceTools(process.env.MD2UI_LIVE_MODE);
   const result = streamText({
     model: provider.chatModel(model),
-    system: SYSTEM_PROMPT,
+    tools,
+    stopWhen: stepCountIs(tools ? 2 : 1),
+    prepareStep: ({ stepNumber }) => stepNumber > 0 ? { toolChoice: "none" } : {},
+    system: tools ? SYSTEM_PROMPT + "\nFor TWSE price questions call getPrice. Summarize its result for speech, naming demo data explicitly. Never guess a price or emit a price block. If unavailable, say so." : SYSTEM_PROMPT,
     messages: convertToModelMessages(messages),
     abortSignal: req.signal,
   });
