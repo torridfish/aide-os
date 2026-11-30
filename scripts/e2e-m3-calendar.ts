@@ -90,7 +90,16 @@ try {
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
     await page.keyboard.press("Escape");
     await history.waitFor({ state: "hidden" });
-    assert.equal(await page.getByRole("button", { name: "開啟紀錄" }).evaluate((el) => el === document.activeElement), true);
+    const openHistory = page.getByRole("button", { name: "開啟紀錄" });
+    assert.equal(await openHistory.evaluate((el) => el === document.activeElement), true);
+    await openHistory.click();
+    await historyTrigger.focus();
+    await page.keyboard.press("Escape");
+    await history.waitFor({ state: "hidden" });
+    await openHistory.click();
+    await page.getByRole("button", { name: "開始語音" }).press("Enter");
+    await history.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "聆聽中，停止語音" }).click();
 
     // Verify a compact landscape card shows the first two events and the remaining count.
     await page.setViewportSize({ width: 780, height: 380 });
@@ -187,6 +196,15 @@ try {
     }
     await page.getByRole("button", { name: "開啟紀錄" }).click();
     await history.getByText("確認第 16 項", { exact: true }).waitFor();
+    await history.getByRole("button", { name: "關閉對話" }).click();
+    await page.unroute("**/api/chat");
+    await askByVoice(page, "如何列出隱藏檔案？");
+    await stopAfterVoiceReply(page);
+    await stage.locator("pre code").waitFor();
+    assert.equal((await stage.locator("pre code").innerText()).trim(), "ls -la");
+    assert.equal(await stage.locator("ol > li").count(), 2);
+    await stage.getByRole("table").getByText("包含隱藏檔案", { exact: true }).waitFor();
+    assert.equal(await stage.locator("[data-card]").count(), 0);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844 + 780x380", geometry, card: cardText, scrollableReplies: 2, screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
   } finally { await browser.close(); }

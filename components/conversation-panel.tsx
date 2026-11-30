@@ -53,12 +53,6 @@ export function ConversationPanel({
           event.preventDefault();
           onClose();
         }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            onClose();
-          }
-        }}
       >
         <header className="sticky top-0 z-10 flex min-h-12 shrink-0 items-center justify-between border-b border-border bg-[var(--surface-elevated)] px-4 py-2">
           <h2 className="text-[15px] font-semibold tracking-tight text-foreground">對話紀錄</h2>
@@ -138,7 +132,7 @@ export function ConversationPanel({
               </div>
             );
           })}
-          {submitted && <p className="animate-pulse text-sm text-muted-foreground">思考中…</p>}
+          {submitted && <p className="text-sm text-muted-foreground motion-safe:animate-pulse">思考中…</p>}
           {error && <p role="alert" className="text-sm font-medium text-[var(--error-ink)]">{error.message}</p>}
           <div ref={bottomRef} />
         </section>
