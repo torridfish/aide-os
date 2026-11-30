@@ -19,6 +19,7 @@ export default function AssistantPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [interruptedReplyId, setInterruptedReplyId] = useState<string>();
   const bottomRef = useRef<HTMLDivElement>(null);
+  const historyButtonRef = useRef<HTMLButtonElement>(null);
   // UIMessage carries no timestamp, so stamp each message once on first sight.
   const stamps = useRef(new Map<string, number>());
   const lastPrompt = useRef("");
@@ -32,7 +33,10 @@ export default function AssistantPage() {
     return stamps.current.get(message.id)!;
   });
   const voiceUnavailable = Boolean(loop?.unavailable);
-  const stopLabel = `${stageStatus.label} · 停止`;
+  const microphoneState = voiceUnavailable ? "unavailable"
+    : voice.phase === "starting" || voice.phase === "restarting" ? "waiting"
+    : stageStatus.tone;
+  const microphoneAtCorner = voiceActive || busy || Boolean(stage.card || stage.liveCard || stage.summary);
   const showNotice = stageStatus.tone === "error" && !(historyOpen && error);
 
   useEffect(() => {
@@ -65,16 +69,49 @@ export default function AssistantPage() {
     void cancelReply();
   };
 
+  const closeHistory = () => {
+    setHistoryOpen(false);
+    historyButtonRef.current?.focus();
+  };
+
   return (
-    <main className="aide-canvas flex h-dvh flex-col overflow-hidden text-foreground" data-stage-status={stageStatus.tone}>
-      <header className="kiosk-header flex min-h-16 shrink-0 items-center gap-2.5 px-4 sm:px-6 lg:px-10">
-        <div
-          className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs"
-          aria-hidden
-        >
-          <Icon name="brand" className="size-4.5 stroke-[2.2]" />
+    <main className="aide-canvas relative flex h-dvh flex-col overflow-hidden text-foreground" data-stage-status={stageStatus.tone}>
+      <header className="stage-header relative z-20 flex shrink-0 items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs" aria-hidden>
+            <Icon name="brand" className="size-4.5 stroke-[2.2]" />
+          </div>
+          <p className="text-[15px] font-semibold tracking-tight text-foreground">Aide OS</p>
         </div>
-        <p className="text-[15px] font-semibold tracking-tight text-foreground">Aide OS</p>
+
+        <div className="relative shrink-0">
+          <button
+            ref={historyButtonRef}
+            type="button"
+            aria-label={historyOpen ? "關閉紀錄" : "開啟紀錄"}
+            aria-haspopup="dialog"
+            aria-expanded={historyOpen}
+            aria-controls={historyOpen ? "conversation-history" : undefined}
+            onClick={() => setHistoryOpen((open) => !open)}
+            className={cn(
+              "relative z-30 grid size-11 place-items-center rounded-xl border border-transparent text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              historyOpen ? "border-border bg-card text-primary shadow-xs" : "hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Icon name="history" className="size-5" />
+          </button>
+          {historyOpen && (
+            <ConversationPanel
+              messages={messages}
+              times={messageTimes}
+              busy={busy}
+              submitted={status === "submitted"}
+              error={error}
+              bottomRef={bottomRef}
+              onClose={closeHistory}
+            />
+          )}
+        </div>
       </header>
 
       <p role="status" className="sr-only">{stageStatus.tone !== "error" && stageStatus.label}</p>
@@ -82,9 +119,8 @@ export default function AssistantPage() {
         key={replyId}
         content={stage}
         busy={busy}
-        tone={stageStatus.tone}
-        dimmed={historyOpen}
-        showMicrophoneHint={!voiceUnavailable}
+        showMicrophoneHint={!voiceUnavailable && !voiceActive && !busy}
+        leaveRoomForMicrophone={!showNotice}
         onRetry={lastPrompt.current ? () => {
           if (busy) return;
           loop?.stop();
@@ -93,65 +129,44 @@ export default function AssistantPage() {
       />
 
       {showNotice && (
-        <p role="alert" className="mx-auto w-fit max-w-[calc(100%-2rem)] rounded-lg border border-[var(--error-border)] bg-[var(--error-bg)] px-3 py-2 text-sm text-[var(--error-ink)]">
-          {stageStatus.detail}
-        </p>
-      )}
-      <nav
-        aria-label="助理控制"
-        className="kiosk-dock-wrap relative z-30 flex shrink-0 justify-center px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-      >
-        <div className="grid w-full max-w-xs grid-cols-2 gap-1.5 rounded-[1.5rem] border border-border bg-white/85 p-1.5 shadow-[0_14px_40px_rgba(28,43,37,0.09)] backdrop-blur-xl">
-          <button
-            type="button"
-            aria-label={voiceActive ? `${stopLabel}語音` : voiceUnavailable ? "麥克風不可用" : busy ? "中斷回覆並開始語音" : "開始語音"}
-            aria-pressed={voiceActive}
-            disabled={!loop || voiceUnavailable}
-            onClick={voiceActive ? stopConversation : async () => {
-              setHistoryOpen(false);
-              if (busy) await cancelReply();
-              clearError();
-              loop?.start();
-            }}
-            className={cn(
-              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed sm:text-[13px]",
-              voiceActive
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : voiceUnavailable
-                  ? "text-muted-foreground"
-                  : "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15",
-            )}
-          >
-            <Icon name={voiceActive ? "stop" : voiceUnavailable ? "mic-off" : "microphone"} className="size-5 shrink-0" />
-            <span className="text-balance">{voiceActive ? stopLabel : voiceUnavailable ? "麥克風不可用" : busy ? "語音插話" : "麥克風"}</span>
-          </button>
-          <button
-            type="button"
-            aria-label={historyOpen ? "關閉紀錄" : "開啟紀錄"}
-            aria-expanded={historyOpen}
-            onClick={() => setHistoryOpen((open) => !open)}
-            className={cn(
-              "kiosk-dock-btn flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]",
-              historyOpen ? "bg-primary text-primary-foreground shadow-xs" : "text-foreground/80 hover:bg-muted",
-            )}
-          >
-            <Icon name="history" className="size-5 shrink-0" />
-            <span>紀錄</span>
-          </button>
+        <div className="px-4 pb-[var(--microphone-clearance)]">
+          <p role="alert" className="mx-auto w-fit rounded-lg border border-[var(--error-border)] bg-[var(--error-bg)] px-3 py-2 text-sm text-[var(--error-ink)]">
+            {stageStatus.detail}
+          </p>
         </div>
-      </nav>
-
-      {historyOpen && (
-        <ConversationPanel
-          messages={messages}
-          times={messageTimes}
-          busy={busy}
-          submitted={status === "submitted"}
-          error={error}
-          bottomRef={bottomRef}
-          onClose={() => setHistoryOpen(false)}
-        />
       )}
+      <button
+        type="button"
+        data-voice-state={microphoneState}
+        data-placement={microphoneAtCorner ? "corner" : "center"}
+        aria-label={voiceActive ? `${stageStatus.label}，停止語音` : voiceUnavailable ? "麥克風不可用" : busy ? "中斷回覆並開始語音" : "開始語音"}
+        aria-pressed={voiceActive}
+        disabled={!loop || voiceUnavailable}
+        onClick={voiceActive ? stopConversation : async () => {
+          if (busy) await cancelReply();
+          clearError();
+          loop?.start();
+        }}
+        className={cn(
+          "stage-microphone z-10 grid place-items-center rounded-full border border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed",
+          voiceUnavailable
+            ? "border-border bg-card text-muted-foreground"
+            : "bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(34,92,75,0.24)] hover:bg-primary/90",
+        )}
+      >
+        {microphoneState === "listening" && (
+          <span aria-hidden className="absolute inset-0 rounded-full border-2 border-primary/45 motion-safe:animate-ping motion-safe:[animation-duration:1.6s]" />
+        )}
+        <Icon
+          name={microphoneState === "unavailable" ? "mic-off" : microphoneState === "speaking" ? "voice-wave" : microphoneState === "waiting" ? "voice-waiting" : "microphone"}
+          className="size-6"
+        />
+        {voiceActive && (
+          <span aria-hidden className="absolute -right-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full border border-primary bg-card text-primary">
+            <Icon name="stop" className="size-3 fill-current" />
+          </span>
+        )}
+      </button>
     </main>
   );
 }

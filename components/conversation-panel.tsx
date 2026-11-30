@@ -42,12 +42,13 @@ export function ConversationPanel({
       <div
         aria-hidden
         onClick={onClose}
-        className="fixed inset-0 z-[25] bg-[#15221d]/25 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 z-10 bg-[#15221d]/20"
       />
       <dialog
         ref={dialogRef}
+        id="conversation-history"
         aria-label="對話紀錄"
-        className="panel-dialog fixed z-40 m-0 flex flex-col overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)] p-0 text-foreground shadow-[0_24px_60px_rgba(20,34,29,0.18)]"
+        className="panel-dialog absolute right-0 top-full bottom-auto left-auto z-20 mt-2 mb-0 flex flex-col overflow-hidden rounded-2xl border border-border bg-[var(--surface-elevated)] p-0 text-foreground shadow-[0_24px_60px_rgba(20,34,29,0.18)]"
         onCancel={(event) => {
           event.preventDefault();
           onClose();
@@ -141,7 +142,6 @@ export function ConversationPanel({
           {error && <p role="alert" className="text-sm font-medium text-[var(--error-ink)]">{error.message}</p>}
           <div ref={bottomRef} />
         </section>
-
       </dialog>
     </>
   );

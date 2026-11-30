@@ -83,8 +83,10 @@ try {
     await askByVoice(page, "台積電 2330 現在多少錢？");
     await page.waitForFunction(() => Boolean(window.acceptanceVoice.finishPlayback));
     await page.evaluate(() => window.acceptanceVoice.finishPlayback!());
-    const mic = page.getByRole("navigation", { name: "助理控制" });
-    await mic.getByRole("button", { name: "聆聽中 · 停止語音" }).getByText("聆聽中 · 停止", { exact: true }).waitFor();
+    const listeningButton = page.getByRole("button", { name: "聆聽中，停止語音" });
+    await listeningButton.waitFor();
+    assert.equal(await listeningButton.getAttribute("data-voice-state"), "listening");
+    assert.equal(await listeningButton.innerText(), "");
     const stage = page.getByTestId("voice-stage");
     const card = stage.getByLabel("成交價");
     await card.getByText("123.45", { exact: true }).waitFor({ timeout: 20000 }).catch(async (e) => {
@@ -114,7 +116,11 @@ try {
     });
     try {
       await page.evaluate(() => window.acceptanceVoice.say!("0050 成交價多少？"));
-      await mic.getByRole("button", { name: "思考中 · 停止語音" }).getByText("思考中 · 停止", { exact: true }).waitFor();
+      const waitingButton = page.getByRole("button", { name: "思考中，停止語音" });
+      await waitingButton.waitFor();
+      assert.equal(await waitingButton.getAttribute("data-voice-state"), "waiting");
+      assert.equal(await waitingButton.locator(".voice-dot").count(), 3);
+      assert.equal(await waitingButton.innerText(), "");
       assert.equal(await card.getByText("123.45", { exact: true }).isVisible(), true);
     } finally {
       releaseRequest();
