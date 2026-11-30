@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_TC, Plus_Jakarta_Sans } from "next/font/google";
+import { getThemeBootstrapScript } from "@/lib/theme";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -29,7 +30,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-Hant-TW" className={`${plusJakarta.variable} ${notoSansTC.variable}`}>
+    <html lang="zh-Hant-TW" data-theme="sage" suppressHydrationWarning className={`${plusJakarta.variable} ${notoSansTC.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: getThemeBootstrapScript() }} />
+      </head>
       <body className="font-sans">{children}</body>
     </html>
   );
