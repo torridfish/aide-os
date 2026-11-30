@@ -12,28 +12,25 @@ export function getStageStatus(
   busy: boolean,
   error?: Error,
   unavailable?: string,
-  hasContent = false,
+  pendingCard = false,
 ) {
   const notice = error?.message ?? voice.notice;
-  if (notice) return { tone: "error" as const, label: "Something went wrong", detail: notice };
+  if (notice) return { tone: "error" as const, label: "發生錯誤", detail: notice };
   if (voice.phase === "speaking") {
-    return { tone: "speaking" as const, label: "Speaking", detail: "Reading the reply aloud…" };
+    return { tone: "speaking" as const, label: "朗讀中", detail: "正在朗讀回覆…" };
   }
-  if (voice.phase === "thinking" || busy) {
-    if (hasContent && voice.phase !== "thinking") {
-      return { tone: "waiting" as const, label: "Updating", detail: "Loading details…" };
-    }
-    return { tone: "waiting" as const, label: "Thinking", detail: "Waiting for a reply…" };
+  if (voice.phase === "thinking" || (busy && pendingCard)) {
+    return { tone: "waiting" as const, label: "思考中", detail: "正在準備回覆…" };
   }
   if (voice.phase === "listening" || voice.phase === "starting" || voice.phase === "restarting") {
-    const detail = voice.phase === "listening" ? "Speak naturally. I’m listening."
-      : voice.phase === "starting" ? "Starting the microphone…" : "Preparing to listen…";
-    return { tone: "listening" as const, label: "Listening", detail };
+    const detail = voice.phase === "listening" ? "直接說就好，我在聽。"
+      : voice.phase === "starting" ? "正在開啟麥克風…" : "準備繼續聆聽…";
+    return { tone: "listening" as const, label: "聆聽中", detail };
   }
   if (unavailable) {
-    return { tone: "error" as const, label: "Voice unavailable", detail: unavailable };
+    return { tone: "error" as const, label: "語音不可用", detail: unavailable };
   }
-  return { tone: "idle" as const, label: "Ready", detail: "Tap the microphone or type to begin." };
+  return { tone: "idle" as const, label: "就緒", detail: "點麥克風或直接打字開始。" };
 }
 
 export type StageCard = Extract<Segment, { kind: "card" }>;

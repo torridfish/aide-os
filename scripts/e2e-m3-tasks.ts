@@ -77,8 +77,8 @@ try {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/tasks-preview`, { waitUntil: "networkidle" });
-    await page.getByRole("textbox", { name: "Message" }).fill("我現在有什麼待辦？");
-    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByRole("textbox", { name: "訊息輸入" }).fill("我現在有什麼待辦？");
+    await page.getByRole("button", { name: "送出" }).click();
     const card = page.getByLabel("待辦");
     await card.getByText("模擬資料 · 更新於 2025-01-02").waitFor({ timeout: 20000 });
     await card.getByText("會議記錄").waitFor();
@@ -101,8 +101,8 @@ try {
     });
     await waitFor(`http://127.0.0.1:${failAppPort}/tasks-preview`);
     await page.goto(`http://127.0.0.1:${failAppPort}/tasks-preview`, { waitUntil: "networkidle" });
-    await page.getByRole("textbox", { name: "Message" }).fill("我現在有什麼待辦？");
-    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByRole("textbox", { name: "訊息輸入" }).fill("我現在有什麼待辦？");
+    await page.getByRole("button", { name: "送出" }).click();
     const failCard = page.getByLabel("待辦");
     await failCard.getByText("無法讀取待辦").waitFor({ timeout: 20000 });
     await page.locator('form button[type="button"]').waitFor({ state: "hidden" });

@@ -69,9 +69,9 @@ try {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/`);
-    await page.getByRole("button", { name: "Type a message" }).click();
-    await page.getByRole("textbox", { name: "Message" }).fill("台積電 2330 現在多少錢？");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "輸入文字" }).click();
+    await page.getByRole("textbox", { name: "訊息輸入" }).fill("台積電 2330 現在多少錢？");
+    await page.getByRole("button", { name: "送出訊息" }).click();
     const stage = page.getByTestId("voice-stage");
     const card = stage.getByLabel("成交價");
     await card.getByText("123.45", { exact: true }).waitFor({ timeout: 20000 }).catch(async (e) => {
@@ -81,7 +81,7 @@ try {
       throw e;
     });
     await card.getByText("TWD / 股").waitFor();
-    await card.getByText("模擬資料 · 2330").waitFor();
+    await card.getByText("股價 · 2330").waitFor();
     await card.getByText("2025年1月2日 下午1:30").waitFor();
     await stage.getByText(/模擬資料：台積電，代號 2330，成交價 123\.45 新台幣/).waitFor();
     await page.locator('[data-stage-status="idle"]').waitFor();
@@ -90,13 +90,13 @@ try {
     await page.screenshot({ path: `${OUT}/m3-price-mobile.png`, fullPage: true });
     assert.equal(await card.getByText("123.45", { exact: true }).isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await page.getByRole("button", { name: "Type a message" }).click();
-    await page.getByRole("textbox", { name: "Message" }).fill("0050 成交價多少？");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "輸入文字" }).click();
+    await page.getByRole("textbox", { name: "訊息輸入" }).fill("0050 成交價多少？");
+    await page.getByRole("button", { name: "送出訊息" }).click();
     await stage.getByLabel("成交價").getByText("無法取得成交價").waitFor({ timeout: 20000 });
     await stage.getByText("無法取得 0050 的成交價，請稍後再試。").waitFor();
     await page.locator('[data-stage-status="idle"]').waitFor();
-    await page.getByRole("button", { name: "Open history" }).click();
+    await page.getByRole("button", { name: "開啟紀錄" }).click();
     const history = page.locator("dialog[open]");
     await history.getByText("成交價已顯示於上方。").waitFor();
     assert.equal(await history.getByText("成交價已顯示於上方。").count(), 1);

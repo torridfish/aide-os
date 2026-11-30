@@ -115,20 +115,28 @@
   .aide-canvas {
     background-color: var(--surface-canvas);
     background-image: radial-gradient(
-      ellipse 56% 52% at 50% 48%,
-      rgba(208, 226, 214, 0.62) 0%,
-      rgba(208, 226, 214, 0.18) 52%,
-      transparent 78%
+      ellipse 62% 58% at 50% 42%,
+      rgba(208, 226, 214, 0.5) 0%,
+      rgba(208, 226, 214, 0.14) 55%,
+      transparent 80%
     );
   }
 
   .eyebrow {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     line-height: 1.2;
     font-weight: 600;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--muted-foreground);
+  }
+
+  /* CJK eyebrows: uppercase and wide tracking only read as noise on Chinese. */
+  :lang(zh) .eyebrow,
+  [lang^="zh"] .eyebrow {
+    letter-spacing: 0.06em;
+    text-transform: none;
+    font-size: 0.75rem;
   }
 
   .aide-orb-ring {
@@ -182,6 +190,12 @@
     }
   }
 
+}
+
+/* Compact kiosk chrome. This must live in `utilities` because Tailwind v4
+   layers utilities after components, so component-layer rules would lose to
+   min-h-16 / flex-col on the same elements. */
+@layer utilities {
   @media (orientation: landscape) and (max-height: 500px) {
     .kiosk-header {
       min-height: 3rem;

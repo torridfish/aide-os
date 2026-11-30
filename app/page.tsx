@@ -25,7 +25,12 @@ export default function AssistantPage() {
   const voiceActive = voice.phase !== "idle";
   const stage = useMemo(() => selectStage(messages, busy), [messages, busy]);
   const hasStageContent = Boolean(stage.card || stage.liveCard || stage.summary);
-  const stageStatus = getStageStatus(voice, busy, error, loop?.unavailable, hasStageContent);
+  const pendingCard = Boolean(
+    (stage.card && stage.card.status === "streaming") ||
+      (stage.liveCard && stage.liveCard.state !== "output-available" && stage.liveCard.state !== "output-error") ||
+      (busy && !hasStageContent),
+  );
+  const stageStatus = getStageStatus(voice, busy, error, loop?.unavailable, pendingCard);
   const voiceUnavailable = Boolean(loop?.unavailable);
   const showStatusDetail = stageStatus.tone === "error" || stageStatus.tone === "listening" || stageStatus.tone === "waiting" || stageStatus.tone === "speaking";
 
@@ -94,7 +99,7 @@ export default function AssistantPage() {
             {showStatusDetail && (
               <p
                 className={cn(
-                  "text-[11px] leading-snug",
+                  "text-xs leading-snug",
                   stageStatus.tone === "error"
                     ? "line-clamp-2 text-[var(--error-ink)]/85 sm:truncate"
                     : "hidden truncate text-muted-foreground sm:block",
@@ -107,16 +112,26 @@ export default function AssistantPage() {
         </div>
       </header>
 
-      <Stage content={stage} busy={busy} tone={stageStatus.tone} dimmed={Boolean(panel)} />
+      <Stage
+        content={stage}
+        busy={busy}
+        tone={stageStatus.tone}
+        dimmed={Boolean(panel)}
+        onPrompt={(text) => {
+          if (busy) return;
+          loop?.stop();
+          void sendMessage({ text });
+        }}
+      />
 
       <nav
-        aria-label="Assistant controls"
-        className="kiosk-dock-wrap relative z-20 flex justify-center px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        aria-label="助理控制"
+        className="kiosk-dock-wrap relative z-30 flex justify-center px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <div className="grid w-full max-w-md grid-cols-3 gap-1.5 rounded-[1.5rem] border border-border bg-white/85 p-1.5 shadow-[0_14px_40px_rgba(28,43,37,0.09)] backdrop-blur-xl">
           <button
             type="button"
-            aria-label={voiceActive ? "Stop voice" : "Start voice"}
+            aria-label={voiceActive ? "停止語音" : "開始語音"}
             aria-pressed={voiceActive}
             disabled={!loop || voiceUnavailable || (!voiceActive && busy)}
             onClick={voiceActive ? stopConversation : () => {
@@ -128,9 +143,9 @@ export default function AssistantPage() {
               voiceActive
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : voiceUnavailable
-                  ? "bg-muted/60 text-muted-foreground opacity-65"
+                  ? "text-muted-foreground/70"
                   : !panel
-                    ? "bg-secondary text-primary font-semibold hover:bg-accent disabled:opacity-45"
+                    ? "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15 disabled:opacity-45"
                     : "text-foreground/80 hover:bg-muted disabled:opacity-45",
             )}
           >
@@ -138,11 +153,11 @@ export default function AssistantPage() {
               name={voiceActive ? "stop" : voiceUnavailable ? "mic-off" : "microphone"}
               className="size-5 shrink-0"
             />
-            <span>{voiceActive ? "Stop voice" : voiceUnavailable ? "Mic off" : "Microphone"}</span>
+            <span>{voiceActive ? "停止語音" : voiceUnavailable ? "麥克風不可用" : "麥克風"}</span>
           </button>
           <button
             type="button"
-            aria-label={panel === "keyboard" ? "Close keyboard" : "Type a message"}
+            aria-label={panel === "keyboard" ? "關閉鍵盤" : "輸入文字"}
             aria-expanded={panel === "keyboard"}
             onClick={() => setPanel((current) => current === "keyboard" ? null : "keyboard")}
             className={cn(
@@ -150,16 +165,16 @@ export default function AssistantPage() {
               panel === "keyboard"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : voiceUnavailable && !panel
-                  ? "bg-secondary text-primary font-semibold hover:bg-accent"
+                  ? "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15"
                   : "text-foreground/80 hover:bg-muted",
             )}
           >
             <Icon name="keyboard" className="size-5 shrink-0" />
-            <span>Keyboard</span>
+            <span>鍵盤</span>
           </button>
           <button
             type="button"
-            aria-label={panel === "history" ? "Close history" : "Open history"}
+            aria-label={panel === "history" ? "關閉紀錄" : "開啟紀錄"}
             aria-expanded={panel === "history"}
             onClick={() => setPanel((current) => current === "history" ? null : "history")}
             className={cn(
@@ -170,7 +185,7 @@ export default function AssistantPage() {
             )}
           >
             <Icon name="history" className="size-5 shrink-0" />
-            <span>History</span>
+            <span>紀錄</span>
           </button>
         </div>
       </nav>

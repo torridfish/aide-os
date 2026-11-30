@@ -40,15 +40,15 @@ export function ConversationPanel({
     if (mode === "keyboard") inputRef.current?.focus();
   }, [mode]);
 
-  const title = mode === "keyboard" ? "Ask Aide OS" : "History";
-  const label = mode === "keyboard" ? "Message Aide OS" : "Conversation history";
+  const title = mode === "keyboard" ? "詢問 Aide OS" : "對話紀錄";
+  const label = mode === "keyboard" ? "輸入訊息" : "對話紀錄";
 
   return (
     <>
       <div
         aria-hidden
         onClick={onClose}
-        className="fixed inset-0 z-30 bg-[#15221d]/25 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 z-[25] bg-[#15221d]/25 backdrop-blur-[2px] transition-opacity"
       />
       <dialog
         ref={dialogRef}
@@ -69,7 +69,7 @@ export function ConversationPanel({
           <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
           <button
             type="button"
-            aria-label="Close conversation"
+            aria-label="關閉對話"
             onClick={onClose}
             className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
@@ -78,15 +78,15 @@ export function ConversationPanel({
         </header>
 
         <section
-          aria-label="Messages"
-          className="relative flex flex-1 flex-col space-y-3.5 overflow-y-auto px-4 pt-3.5 pb-4 [&_[data-slot=card]]:gap-3 [&_[data-slot=card]]:py-3.5 [&_[data-slot=card]]:shadow-none [&_[data-slot=card-content]]:px-4 [&_[data-slot=card-header]]:px-4"
+          aria-label="訊息"
+          className="relative flex flex-1 flex-col space-y-3.5 overflow-y-auto px-4 pt-4 pb-4 [mask-image:linear-gradient(to_bottom,transparent_0,black_14px,black_calc(100%-10px),transparent_100%)] [&_[data-slot=card]]:gap-3 [&_[data-slot=card]]:py-3.5 [&_[data-slot=card]]:shadow-none [&_[data-slot=card-content]]:px-4 [&_[data-slot=card-header]]:px-4"
           aria-live="polite"
         >
           {messages.length === 0 && (
             <div className="my-auto flex flex-col items-center px-4 text-center">
-              <p className="text-[15px] font-semibold text-foreground">No messages yet</p>
+              <p className="text-[15px] font-semibold text-foreground">尚無訊息</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Type below to start a private conversation.
+                在下方輸入，開始一段私人對話。
               </p>
             </div>
           )}
@@ -124,7 +124,7 @@ export function ConversationPanel({
               </div>
             );
           })}
-          {submitted && <p className="animate-pulse text-sm text-muted-foreground">Thinking…</p>}
+          {submitted && <p className="animate-pulse text-sm text-muted-foreground">思考中…</p>}
           {error && <p role="alert" className="text-sm font-medium text-[var(--error-ink)]">Error: {error.message}</p>}
           <div ref={bottomRef} />
         </section>
@@ -135,15 +135,15 @@ export function ConversationPanel({
               ref={inputRef}
               value={input}
               onChange={(event) => onInput(event.target.value)}
-              placeholder="Ask Aide OS anything"
+              placeholder="問 Aide OS 任何問題"
               className="min-h-8 min-w-0 flex-1 bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/75"
-              aria-label="Message"
+              aria-label="訊息輸入"
             />
             {busy ? (
               <button
                 type="button"
                 onClick={onStop}
-                aria-label="Stop reply"
+                aria-label="停止回覆"
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground transition hover:bg-accent"
               >
                 <Icon name="stop" className="size-4" />
@@ -151,7 +151,7 @@ export function ConversationPanel({
             ) : (
               <button
                 type="submit"
-                aria-label="Send message"
+                aria-label="送出訊息"
                 disabled={!input.trim()}
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
               >

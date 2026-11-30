@@ -58,9 +58,9 @@ try {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/`);
-    await page.getByRole("button", { name: "Type a message" }).click();
-    await page.getByRole("textbox", { name: "Message" }).fill("2025年1月2日有什麼行程？");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "輸入文字" }).click();
+    await page.getByRole("textbox", { name: "訊息輸入" }).fill("2025年1月2日有什麼行程？");
+    await page.getByRole("button", { name: "送出訊息" }).click();
     const stage = page.getByTestId("voice-stage");
     const card = stage.getByLabel("行事曆");
     await card.getByText("研究會議").waitFor({ timeout: 20000 });
@@ -69,20 +69,20 @@ try {
     assert.equal(await card.locator("time").getAttribute("datetime"), "2025-01-02T09:00:00+08:00");
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
     await page.locator('[data-stage-status="idle"]').waitFor();
-    await page.getByRole("button", { name: "Type a message" }).click();
-    await page.getByRole("textbox", { name: "Message" }).fill("2025年1月2日起三天有什麼行程？");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "輸入文字" }).click();
+    await page.getByRole("textbox", { name: "訊息輸入" }).fill("2025年1月2日起三天有什麼行程？");
+    await page.getByRole("button", { name: "送出訊息" }).click();
     await card.getByText("2025年1月2日 起 3 天").waitFor({ timeout: 20000 });
     await card.getByText("次日會議").waitFor();
     assert.match(await card.innerText(), /1月3日 上午11:00/);
     await page.locator('[data-stage-status="idle"]').waitFor();
     await page.screenshot({ path: `${OUT}/m3-calendar-mobile.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await page.getByRole("button", { name: "Open history" }).click();
+    await page.getByRole("button", { name: "開啟紀錄" }).click();
     const history = page.locator("dialog[open]");
     assert.equal(await history.getByLabel("行事曆").count(), 2);
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
-    await page.getByRole("button", { name: "Close history" }).click();
+    await page.getByRole("button", { name: "關閉紀錄" }).click();
 
     // Verify a tall multi-event card in compact 780x380 landscape keeps its title reachable and scrolls cleanly.
     await page.setViewportSize({ width: 780, height: 380 });
@@ -115,9 +115,9 @@ try {
         body: sse,
       });
     });
-    await page.getByRole("button", { name: "Type a message" }).click();
-    await page.getByRole("textbox", { name: "Message" }).fill("2025年1月2日起五天有什麼行程？");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "輸入文字" }).click();
+    await page.getByRole("textbox", { name: "訊息輸入" }).fill("2025年1月2日起五天有什麼行程？");
+    await page.getByRole("button", { name: "送出訊息" }).click();
     await card.getByText("2025年1月2日 起 5 天").waitFor({ timeout: 20000 });
     await page.locator('[data-stage-status="idle"]').waitFor();
     const scrollContainer = page.getByTestId("voice-stage-scroll");

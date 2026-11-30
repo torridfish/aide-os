@@ -199,7 +199,7 @@ test("denied microphone permission ends capture without retry", (t) => {
   t.mock.timers.tick(2000);
   assert.equal(mics.length, 1);
   assert.equal(states.at(-1)?.phase, "idle");
-  assert.match(states.at(-1)?.notice ?? "", /permission denied.*type/i);
+  assert.match(states.at(-1)?.notice ?? "", /權限被拒絕.*打字/);
 });
 
 test("unsupported browser and insecure context explain why voice is unavailable", () => {

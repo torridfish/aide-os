@@ -6,6 +6,13 @@ import { PriceCard } from "@/components/cards/price-card";
 import type { StageContent, StageTone } from "@/lib/stage";
 import { cn } from "@/lib/utils";
 
+const SUGGESTIONS = [
+  { label: "東京天氣", prompt: "東京現在天氣如何？" },
+  { label: "台積電股價", prompt: "台積電 2330 現在多少錢？" },
+  { label: "今天行程", prompt: "今天有什麼行程？" },
+  { label: "待辦清單", prompt: "我現在有什麼待辦？" },
+];
+
 export const statusColors: Record<StageTone, string> = {
   idle: "bg-[var(--status-idle)]",
   listening: "bg-[var(--status-listening)]",
@@ -29,11 +36,13 @@ export function Stage({
   busy,
   tone = "idle",
   dimmed = false,
+  onPrompt,
 }: {
   content: StageContent;
   busy: boolean;
   tone?: StageTone;
   dimmed?: boolean;
+  onPrompt?: (text: string) => void;
 }) {
   const { card, liveCard, summary } = content;
   const cardPending =
@@ -71,7 +80,7 @@ export function Stage({
             <div className="mx-auto w-full max-w-md sm:max-w-none">
               <div className="mb-2.5 flex items-center gap-2">
                 <p className="eyebrow">
-                  {cardPending ? "Loading reply" : isSpeaking ? "Speaking" : "In brief"}
+                  {cardPending ? "正在生成卡片" : isSpeaking ? "朗讀中" : "摘要"}
                 </p>
                 {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
                 {cardPending && (
@@ -81,29 +90,29 @@ export function Stage({
               {summary ? (
                 <p
                   className={cn(
-                    "whitespace-pre-line text-pretty text-base font-medium leading-relaxed tracking-[-0.015em] text-foreground sm:text-lg",
+                    "whitespace-pre-line text-pretty text-base font-normal leading-relaxed text-foreground sm:text-lg [word-break:keep-all] [overflow-wrap:anywhere]",
                     cardPending && "opacity-75",
                   )}
                 >
                   {summary}
                 </p>
               ) : busy ? (
-                <div aria-label="Preparing summary" className="space-y-2.5 py-1">
+                <div aria-label="正在準備摘要" className="space-y-2.5 py-1">
                   <div className="h-4 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
                   <div className="h-4 w-4/5 animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
                 </div>
               ) : (
-                <p className="text-base leading-relaxed text-muted-foreground">Your latest card is ready.</p>
+                <p className="text-base leading-relaxed text-muted-foreground">最新卡片已完成。</p>
               )}
             </div>
           </div>
         ) : summary ? (
           <div className="stage-content-wrap relative max-w-2xl text-center">
             <div className="mb-3 inline-flex items-center justify-center gap-2">
-              <p className="eyebrow">{isSpeaking ? "Speaking" : "In brief"}</p>
+              <p className="eyebrow">{isSpeaking ? "朗讀中" : "摘要"}</p>
               {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
             </div>
-            <p className="whitespace-pre-line text-pretty text-xl font-medium leading-relaxed tracking-[-0.02em] text-foreground sm:text-2xl">
+            <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl [word-break:keep-all] [overflow-wrap:anywhere]">
               {summary}
             </p>
           </div>
@@ -136,26 +145,30 @@ export function Stage({
               </div>
             </div>
             <p className={cn("eyebrow mb-2", isListening && "text-[var(--status-listening)]")}>
-              {isListening ? "Listening now" : "Always-on assistant"}
+              {isListening ? "正在聆聽" : "常駐助理"}
             </p>
             <h1 className="text-balance text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2.25rem]">
-              {isListening ? "I’m listening…" : "How can I help?"}
+              {isListening ? "我在聽…" : "需要我做什麼？"}
             </h1>
             <p className="mt-2.5 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
               {isListening
-                ? "Speak naturally — ask about weather, stock prices, or your schedule."
-                : "Ask about weather, stock prices, your calendar, or a checklist. History stays private until you open it."}
+                ? "直接說出來就好：天氣、股價或今天的行程都可以問。"
+                : "可以問天氣、股價、行程或待辦；對話只在你打開紀錄時出現。"}
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2 sm:hidden" aria-hidden>
-              {["Weather", "Stock price", "Calendar", "Checklist"].map((chip) => (
-                <span
-                  key={chip}
-                  className="rounded-full border border-border bg-white/80 px-3 py-1 text-xs font-medium text-muted-foreground"
-                >
-                  {chip}
-                </span>
-              ))}
-            </div>
+            {onPrompt && (
+              <div className="mt-6 grid w-full max-w-xs grid-cols-2 gap-2 sm:max-w-sm">
+                {SUGGESTIONS.map(({ label, prompt }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => onPrompt(prompt)}
+                    className="rounded-xl border border-border bg-white/85 px-3 py-2 text-xs font-medium text-foreground/85 transition hover:border-primary/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-[13px]"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
