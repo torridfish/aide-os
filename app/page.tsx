@@ -39,7 +39,7 @@ export default function AssistantPage() {
     return stamps.current.get(message.id)!;
   });
   const voiceUnavailable = Boolean(loop?.unavailable);
-  const showStatusDetail = stageStatus.tone === "error" || stageStatus.tone === "listening" || stageStatus.tone === "waiting" || stageStatus.tone === "speaking";
+  const showStatusDetail = stageStatus.tone === "error";
 
   useEffect(() => {
     const session = createVoiceLoop(window, (text) => sendVoiceMessage(chat, text), setVoice);
@@ -90,7 +90,7 @@ export default function AssistantPage() {
           aria-live="polite"
           data-stage-status={stageStatus.tone}
           className={cn(
-            "flex max-w-[66%] items-center gap-2.5 rounded-full border px-3.5 py-2 shadow-xs backdrop-blur transition-colors",
+            "flex min-h-9 max-w-[66%] items-center gap-2.5 rounded-full border px-3.5 py-1.5 shadow-xs backdrop-blur transition-colors",
             stageStatus.tone === "error"
               ? "border-[var(--error-border)] bg-[var(--error-bg)] text-[var(--error-ink)]"
               : "border-border bg-white/80 text-foreground",
@@ -148,7 +148,7 @@ export default function AssistantPage() {
             type="button"
             aria-label={voiceActive ? "停止語音" : "開始語音"}
             aria-pressed={voiceActive}
-            disabled={!loop || voiceUnavailable || (!voiceActive && busy)}
+            disabled={!loop || voiceUnavailable}
             onClick={voiceActive ? stopConversation : () => {
               setPanel(null);
               loop?.start();
@@ -159,9 +159,11 @@ export default function AssistantPage() {
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : voiceUnavailable
                   ? "text-muted-foreground"
-                  : !panel
-                    ? "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15 disabled:opacity-45"
-                    : "text-foreground/80 hover:bg-muted disabled:opacity-45",
+                  : busy
+                    ? "text-foreground/80 hover:bg-muted"
+                    : !panel
+                      ? "bg-primary/10 text-primary ring-1 ring-primary/35 ring-inset hover:bg-primary/15"
+                      : "text-foreground/80 hover:bg-muted",
             )}
           >
             <Icon

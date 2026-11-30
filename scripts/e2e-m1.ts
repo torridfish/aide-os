@@ -179,11 +179,11 @@ async function main() {
   assert.equal(list?.type, "ok");
   if (weather?.type === "ok") {
     console.log(`  weather props: ${JSON.stringify(weather.props)}`);
-    assert.deepEqual(weather.props, { city: "Tokyo", temp: 18, unit: "C", high: 22, low: 14, rain: 0.1, condition: "partly-cloudy" });
+    assert.deepEqual(weather.props, { city: "東京", temp: 18, unit: "C", high: 22, low: 14, rain: 0.1, condition: "partly-cloudy" });
     assert.ok(!("onclick" in (weather.props as object)), "model-injected prop must be stripped");
   }
   if (list?.type === "ok") console.log(`  list props: ${JSON.stringify(list.props)}`);
-  assert.match(acc, /^Here's the weather in \*\*Tokyo\*\*/, "prose preserved");
+  assert.match(acc, /^東京現在多雲時晴/, "prose preserved");
 
   step("upstream request as seen by the mock");
   const last = (await (await fetch(`http://127.0.0.1:${mockPort}/__last-request`)).json()) as {

@@ -86,7 +86,7 @@ export function ConversationPanel({
 
         <section
           aria-label="訊息"
-          className="relative flex flex-1 flex-col space-y-3.5 overflow-y-auto px-4 pt-4 pb-4 [mask-image:linear-gradient(to_bottom,transparent_0,black_14px,black_calc(100%-10px),transparent_100%)] [&_[data-slot=card]]:gap-3 [&_[data-slot=card]]:py-3.5 [&_[data-slot=card]]:shadow-none [&_[data-slot=card-content]]:px-4 [&_[data-slot=card-header]]:px-4"
+          className="relative flex flex-1 flex-col space-y-3.5 overflow-y-auto px-4 pt-4 pb-4 [mask-image:linear-gradient(to_bottom,transparent_0,black_24px,black_calc(100%-6px),transparent_100%)] [&_[data-slot=card]]:gap-3 [&_[data-slot=card]]:py-3.5 [&_[data-slot=card]]:shadow-none [&_[data-slot=card-content]]:px-4 [&_[data-slot=card-header]]:px-4"
           aria-live="polite"
         >
           {messages.length === 0 && (

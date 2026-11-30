@@ -162,7 +162,7 @@
   }
 
   .stage-content-wrap {
-    margin-top: 0.75rem;
+    margin-top: auto;
     margin-bottom: auto;
   }
 
@@ -183,10 +183,11 @@
     }
 
     .panel-dialog {
-      inset: 0.625rem 0.625rem 0.625rem auto;
+      /* keep the dock reachable while a panel is open */
+      inset: 0.625rem 0.625rem 4rem auto;
       width: min(26rem, calc(100vw - 1.5rem));
-      height: calc(100dvh - 1.25rem);
-      max-height: calc(100dvh - 1.25rem);
+      height: auto;
+      max-height: calc(100dvh - 4.625rem);
     }
   }
 

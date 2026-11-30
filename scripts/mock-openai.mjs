@@ -19,16 +19,16 @@ const CHUNK = Number(process.env.MOCK_CHUNK ?? 7);
 const DELAY = Number(process.env.MOCK_DELAY_MS ?? 12);
 
 export const SCRIPTED_REPLY = [
-  "Here's the weather in **Tokyo** right now — mild, with a small chance of rain.",
+  "東京現在多雲時晴，氣溫 18 度，降雨機率不高。",
   "",
   "```card:weather",
-  '{"city": "Tokyo", "temp": 18, "high": 22, "low": 14, "rain": 0.1, "condition": "partly-cloudy", "onclick": "alert(1)"}',
+  '{"city": "東京", "temp": 18, "high": 22, "low": 14, "rain": 0.1, "condition": "partly-cloudy", "onclick": "alert(1)"}',
   "```",
   "",
-  "Here is a quick packing list for Tokyo.",
+  "這是東京的三天打包清單。",
   "",
   "```card:list",
-  '{"title": "Bring", "items": [{"text": "Light jacket", "done": true}, "Umbrella (just in case)"]}',
+  '{"title": "攜帶清單", "items": [{"text": "薄外套", "done": true}, "折疊傘（以備不時之需）"]}',
   "```",
   "",
   "Anything else?",
