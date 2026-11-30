@@ -4,6 +4,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import net from "node:net";
 import { chromium } from "playwright-core";
+import { askByVoice, mockBrowserVoice, stopAfterVoiceReply } from "./browser-voice.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT = `${ROOT}.e2e`;
@@ -74,18 +75,19 @@ try {
   const browser = await chromium.launch({ executablePath: process.env.AIDE_OS_CHROMIUM || chromium.executablePath(), headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
+    await mockBrowserVoice(page);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/tasks-preview`, { waitUntil: "networkidle" });
-    await page.getByRole("textbox", { name: "訊息輸入" }).fill("我現在有什麼待辦？");
-    await page.getByRole("button", { name: "送出" }).click();
+    assert.equal(await page.getByRole("textbox").count(), 0);
+    await askByVoice(page, "我現在有什麼待辦？");
+    await stopAfterVoiceReply(page);
     const card = page.getByLabel("待辦");
     await card.getByText("模擬資料 · 更新於 2025-01-02").waitFor({ timeout: 20000 });
     await card.getByText("會議記錄").waitFor();
     await card.getByText("2 項未完成 / 共 3 項").waitFor();
     assert.equal(await card.getByRole("checkbox", { name: "重生 random CoT baseline" }).isChecked(), false);
     assert.equal(await card.getByRole("checkbox", { name: "補 noise / mean 實驗" }).isChecked(), true);
-    await page.locator('form button[type="button"]').waitFor({ state: "hidden" });
     assert.equal(await page.getByText("價格是 999").count(), 0);
     await page.screenshot({ path: `${OUT}/m3-tasks-mobile.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -101,11 +103,10 @@ try {
     });
     await waitFor(`http://127.0.0.1:${failAppPort}/tasks-preview`);
     await page.goto(`http://127.0.0.1:${failAppPort}/tasks-preview`, { waitUntil: "networkidle" });
-    await page.getByRole("textbox", { name: "訊息輸入" }).fill("我現在有什麼待辦？");
-    await page.getByRole("button", { name: "送出" }).click();
+    await askByVoice(page, "我現在有什麼待辦？");
+    await stopAfterVoiceReply(page);
     const failCard = page.getByLabel("待辦");
     await failCard.getByText("無法讀取待辦").waitFor({ timeout: 20000 });
-    await page.locator('form button[type="button"]').waitFor({ state: "hidden" });
     assert.equal(await failCard.getByText("重生 random CoT baseline").count(), 0);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({

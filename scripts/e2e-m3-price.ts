@@ -4,6 +4,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { chromium } from "playwright-core";
+import { askByVoice, mockBrowserVoice, stopAfterVoiceReply } from "./browser-voice.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT = `${ROOT}.e2e`;
@@ -73,13 +74,14 @@ try {
   const browser = await chromium.launch({ executablePath, headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: "zh-TW" });
+    await mockBrowserVoice(page);
     await page.clock.setFixedTime(new Date("2025-01-02T13:33:00+08:00"));
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(`http://127.0.0.1:${appPort}/`);
-    await page.getByRole("button", { name: "輸入文字" }).click();
-    await page.getByRole("textbox", { name: "訊息輸入" }).fill("台積電 2330 現在多少錢？");
-    await page.getByRole("button", { name: "送出訊息" }).click();
+    assert.equal(await page.getByRole("textbox").count(), 0);
+    await askByVoice(page, "台積電 2330 現在多少錢？");
+    await stopAfterVoiceReply(page);
     const stage = page.getByTestId("voice-stage");
     const card = stage.getByLabel("成交價");
     await card.getByText("123.45", { exact: true }).waitFor({ timeout: 20000 }).catch(async (e) => {
@@ -102,9 +104,8 @@ try {
     await page.screenshot({ path: `${OUT}/m3-price-mobile.png`, fullPage: true });
     assert.equal(await card.getByText("123.45", { exact: true }).isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await page.getByRole("button", { name: "輸入文字" }).click();
-    await page.getByRole("textbox", { name: "訊息輸入" }).fill("0050 成交價多少？");
-    await page.getByRole("button", { name: "送出訊息" }).click();
+    await askByVoice(page, "0050 成交價多少？");
+    await stopAfterVoiceReply(page);
     await card.getByText("無法取得成交價").waitFor({ timeout: 20000 });
     await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await stage.getByText("摘要", { exact: true }).count(), 0);
@@ -112,6 +113,7 @@ try {
     await retry.waitFor();
     await page.getByRole("button", { name: "開啟紀錄" }).click();
     const history = page.locator("dialog[open]");
+    assert.equal(await history.getByRole("textbox").count(), 0);
     await history.getByText("成交價已顯示於上方。").waitFor();
     assert.equal(await history.getByText("成交價已顯示於上方。").count(), 1);
     assert.equal(await history.getByLabel("成交價").count(), 2);
@@ -134,9 +136,8 @@ try {
     ]) {
       previousClose = sample.close;
       if (sample.close === 123.45) await page.clock.setFixedTime(new Date("2025-01-10T13:33:00+08:00"));
-      await page.getByRole("button", { name: "輸入文字" }).click();
-      await page.getByRole("textbox", { name: "訊息輸入" }).fill("台積電 2330 現在多少錢？");
-      await page.getByRole("button", { name: "送出訊息" }).click();
+      await askByVoice(page, "台積電 2330 現在多少錢？");
+      await stopAfterVoiceReply(page);
       const change = card.getByText(sample.label);
       await change.waitFor();
       await card.getByText(sample.time, { exact: true }).waitFor();
