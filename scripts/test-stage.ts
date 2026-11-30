@@ -156,7 +156,7 @@ test("a price tool result becomes the stage card and its grounded summary", () =
   assert.equal(stage.liveCard?.type, "price");
   assert.equal(stage.liveCard?.state, "output-available");
   assert.equal(stage.card, undefined);
-  assert.equal(stage.summary, "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每股，成交時間 2025年1月2日 下午1:30。");
+  assert.equal(stage.summary, "台積電 2330 成交 123.45 元，下午1:30 更新。");
   assert.ok(!stage.summary.includes("999"));
 });
 
@@ -175,7 +175,7 @@ test("a calendar tool result becomes the stage card and its grounded summary", (
   assert.equal(stage.liveCard?.type, "calendar");
   assert.equal(stage.liveCard?.state, "output-available");
   assert.equal(stage.card, undefined);
-  assert.equal(stage.summary, "模擬資料：2025年1月2日有 1 個行程。研究會議，上午9:00到上午10:00。");
+  assert.equal(stage.summary, "1 個行程，最早 研究會議 上午9:00。");
   assert.ok(!stage.summary.includes("999"));
 });
 
@@ -184,7 +184,7 @@ test("a live tool failure keeps the fallback stage card and spoken fallback", ()
     assistantParts("a1", [{ type: "tool-getPrice", state: "output-available", output: { ok: false, symbol: "0050", demo: true } }]),
   ], false);
   assert.equal(failedPrice.liveCard?.type, "price");
-  assert.equal(failedPrice.summary, "無法取得 0050 的成交價，請稍後再試。");
+  assert.equal(failedPrice.summary, "查不到 0050 的成交價。");
 
   const toolError = selectStage([
     assistantParts("a2", [{ type: "tool-getCalendar", state: "output-error" }]),
