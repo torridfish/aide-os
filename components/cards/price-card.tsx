@@ -1,17 +1,56 @@
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { priceResult } from "@/lib/live/price";
+import { cn } from "@/lib/utils";
 
-function formatQuoteTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso.replace("T", " ");
-  return new Intl.DateTimeFormat("zh-TW", {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "Asia/Taipei",
-  }).format(date);
+const quoteTimeFormat = new Intl.DateTimeFormat("zh-TW", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "Asia/Taipei",
+});
+const relativeFormat = new Intl.RelativeTimeFormat("zh-TW");
+const tradeFormat = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 6 });
+const changeFormat = new Intl.NumberFormat("zh-TW", {
+  signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 6,
+});
+const percentFormat = new Intl.NumberFormat("zh-TW", {
+  style: "percent", signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2,
+});
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+function QuoteTime({ asOf }: { asOf: string }) {
+  const [now, setNow] = useState<number | null>(null);
+  const timestamp = Date.parse(asOf);
+  const absolute = quoteTimeFormat.format(timestamp);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), MINUTE);
+    return () => clearInterval(timer);
+  }, []);
+
+  const age = now === null ? -1 : now - timestamp;
+  const relative = age < 0 ? null
+    : age >= 365 * DAY ? relativeFormat.format(-Math.floor(age / (365 * DAY)), "year")
+    : age >= 30 * DAY ? relativeFormat.format(-Math.floor(age / (30 * DAY)), "month")
+    : age >= DAY ? relativeFormat.format(-Math.floor(age / DAY), "day")
+    : age >= HOUR ? relativeFormat.format(-Math.floor(age / HOUR), "hour")
+    : age >= MINUTE ? relativeFormat.format(-Math.floor(age / MINUTE), "minute")
+    : "剛剛";
+
+  return (
+    <>
+      更新於{" "}
+      <time dateTime={asOf} title={absolute} className="font-medium tabular-nums text-foreground/80">
+        {relative ?? absolute}
+      </time>
+      {age >= 7 * DAY && <span> · {absolute}</span>}
+    </>
+  );
 }
 
 function PriceErrorCard({
@@ -26,7 +65,7 @@ function PriceErrorCard({
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5 text-muted-foreground">
           <Icon name="alert" className="size-4 text-[var(--error-ink)]" />
-          <span>{symbol ? `報價查詢失敗 · ${symbol}` : "報價查詢失敗"}</span>
+          <span>{symbol ? `股價 · ${symbol}` : "股價"}</span>
         </p>
         <CardTitle className="text-xl text-[var(--error-ink)]">{message}</CardTitle>
       </CardHeader>
@@ -86,6 +125,8 @@ export function PriceCard({ state, output, onRetry }: { state: string; output?: 
       />
     );
   }
+  const change = data.previousClose === undefined ? null : data.price - data.previousClose;
+  const changePercent = data.previousClose === undefined ? null : (data.price - data.previousClose) / data.previousClose;
   return (
     <Card data-card="price" className="w-full max-w-md" aria-label="成交價">
       <CardHeader>
@@ -103,21 +144,22 @@ export function PriceCard({ state, output, onRetry }: { state: string; output?: 
       <CardContent className="space-y-2.5 border-t border-border/70 pt-4">
         <p className="flex items-baseline leading-none">
           <span className="text-5xl font-semibold tabular-nums tracking-tight text-foreground">
-            {data.price.toLocaleString("zh-TW", { maximumFractionDigits: 6 })}
+            {tradeFormat.format(data.price)}
           </span>
           <span className="ml-1.5 text-sm font-medium text-muted-foreground">TWD / 股</span>
         </p>
+        {change !== null && changePercent !== null && (
+          <p className={cn(
+            "text-sm font-semibold tabular-nums",
+            change > 0 ? "text-[var(--price-up)]" : change < 0 ? "text-[var(--price-down)]" : "text-muted-foreground",
+          )}>
+            <span className="sr-only">較前一交易日收盤價：</span>
+            {change === 0 ? "持平" : change > 0 ? "上漲" : "下跌"}{" "}
+            {changeFormat.format(change)} ({percentFormat.format(changePercent)})
+          </p>
+        )}
         <CardDescription className="text-[13px]">
-          {data.asOf ? (
-            <>
-              成交時間{" "}
-              <time dateTime={data.asOf} className="font-medium tabular-nums text-foreground/80">
-                {formatQuoteTime(data.asOf)}
-              </time>
-            </>
-          ) : (
-            "來源未提供成交時間"
-          )}
+          {data.asOf ? <QuoteTime asOf={data.asOf} /> : "來源未提供成交時間"}
         </CardDescription>
       </CardContent>
     </Card>

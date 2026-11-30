@@ -4,10 +4,10 @@ import { hasSuccessfulPrice, parseQuote } from "../lib/live/price.ts";
 import { priceTools } from "../lib/live/tools.ts";
 import { spokenPrice } from "../lib/live/speech.ts";
 
-const row = { c: "2330", n: "台積電", z: "123.4500", d: "20261127", t: "13:30:00" };
+const row = { c: "2330", n: "台積電", z: "123.4500", y: "121.0000", d: "20261127", t: "13:30:00" };
 test("quote uses the requested instrument, last trade and exchange time", () => {
   assert.deepEqual(parseQuote("2330", { msgArray: [row] }), {
-    symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: "2026-11-27T13:30:00+08:00",
+    symbol: "2330", name: "台積電", price: 123.45, previousClose: 121, currency: "TWD", asOf: "2026-11-27T13:30:00+08:00",
   });
 });
 test("missing or mismatched trades never substitute yesterday's close", () => {
@@ -15,6 +15,14 @@ test("missing or mismatched trades never substitute yesterday's close", () => {
     assert.throws(() => parseQuote("2330", { msgArray: [{ ...row, ...change }] }));
   }
   assert.equal(parseQuote("2330", { msgArray: [{ ...row, t: undefined }] }).asOf, null);
+});
+
+test("a missing or invalid previous close leaves the last trade usable", () => {
+  for (const y of [undefined, null, "-", "0", "Infinity", 121]) {
+    const quote = parseQuote("2330", { msgArray: [{ ...row, y }] });
+    assert.equal(quote.price, 123.45);
+    assert.equal(quote.previousClose, undefined);
+  }
 });
 
 test("demo never supplies a different instrument and live errors are logged", async (t) => {
