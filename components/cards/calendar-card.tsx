@@ -87,7 +87,7 @@ function CalendarErrorCard({
 }
 
 /** A six-event day must not push the card past the stage; the rest is counted. */
-const VISIBLE_EVENTS = 3;
+const VISIBLE_EVENTS = 2;
 
 export function CalendarCard({
   state, output, onRetry,
