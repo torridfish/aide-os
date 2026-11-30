@@ -88,7 +88,7 @@ export function createVoiceLoop(
       };
       utterance.onerror = playbackFailed;
       function playbackFailed() {
-        if (playback === utterance) stop("語音播放失敗，可以改用打字。");
+        if (playback === utterance) stop("語音播放失敗，請再試一次。");
       }
       try {
         synth.speak(utterance);
@@ -106,7 +106,7 @@ export function createVoiceLoop(
       const answer = await send(text);
       if (turn === generation) speak(answer);
     } catch {
-      if (turn === generation) stop("語音對話中斷，可以改用打字。");
+      if (turn === generation) stop("語音對話中斷，請重新開始語音。");
     }
   }
 
@@ -136,12 +136,12 @@ export function createVoiceLoop(
       recognition.onerror = ({ error }) => {
         if (mic !== recognition || error === "no-speech") return;
         const denied = error === "not-allowed" || error === "service-not-allowed";
-        stop(denied ? "麥克風權限被拒絕，可以改用打字。" : `麥克風錯誤（${error}），可以改用打字。`);
+        stop(denied ? "麥克風權限被拒絕，請在網站設定中允許麥克風。" : `麥克風錯誤 (${error})，請再試一次。`);
       };
       changed({ phase: "starting" });
       recognition.start();
     } catch {
-      stop("麥克風無法啟動，請檢查網站權限或改用打字。");
+      stop("麥克風無法啟動，請檢查網站權限。");
     }
   }
 
