@@ -64,6 +64,15 @@ npm run e2e:m1               # mock OpenAI server → next dev → curl /api/cha
 - Streaming splitter: `lib/md2ui/split-blocks.ts`; resolution + fallbacks: `lib/cards/resolve.ts`, `components/cards/fallback-cards.tsx`.
 - Mock upstream: `scripts/mock-openai.mjs` (`npm run mock:openai`).
 
+### M3 read-only prices
+
+Set `MD2UI_LIVE_MODE=hermes` to enable `getPrice`. It asks the installed Hermes CLI for its fully bootstrapped runtime, then calls Hermes `tools.terminal_tool.terminal_tool` to read TWSE-listed stock and ETF prices. Only the symbol is an argument; the public HTTPS endpoint is fixed. Unset mode disables live tools. OTC securities are not supported.
+
+- `npm run live:price` performs an actual, unmocked Hermes + TWSE lookup for 2330. It prints the returned instrument, last trade, TWD and source time. `hermes` must be on the server's PATH, or set `MD2UI_HERMES_BIN` to its absolute path. Lookup failures are logged on the server.
+- `npm run test:m3` runs deterministic parsing, demo mismatch, failure and voice-summary tests.
+- `npm run e2e:m3:price` starts an isolated mock model and demo fixture, then checks the streaming tool events and a 390x844 Chromium page. Demo cards and speech are explicitly labelled. Install a browser with `npx playwright-core install chromium`, or set `MD2UI_CHROMIUM` to a Chromium executable. This host's headless browser may also need its shared libraries and fonts (see the test log).
+- Try `台積電 2330 現在多少錢？` or `0050 成交價多少？`. The UI shows the tool's instrument and source timestamp; voice summarizes checked tool output rather than the model's numeric prose. These are the latest trades returned by TWSE, not real-time exchange streaming.
+
 ### Android voice acceptance
 
 1. Open the running app in Android Chrome over trusted HTTPS. Tap **Start voice**, allow microphone access and wait for **Listening…**.

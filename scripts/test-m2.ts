@@ -33,6 +33,22 @@ test("the chat stream keeps the card and returns completed prose for playback", 
   assert.equal(part.type === "text" && part.text, "**Sunny**." + card);
 });
 
+test("voice reads the price tool output instead of contradictory model prose", async () => {
+  const output = { ok: true, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD", asOf: "2025-01-02T13:30:00+08:00" };
+  const chat = new Chat<UIMessage>({ transport: {
+    reconnectToStream: async () => null,
+    sendMessages: async () => new ReadableStream<UIMessageChunk>({ start(controller) {
+      controller.enqueue({ type: "tool-input-available", toolCallId: "p", toolName: "getPrice", input: { symbol: "2330" } });
+      controller.enqueue({ type: "tool-output-available", toolCallId: "p", output });
+      controller.enqueue({ type: "text-start", id: "p" });
+      controller.enqueue({ type: "text-delta", id: "p", delta: "The price is 999. No demo label." });
+      controller.enqueue({ type: "text-end", id: "p" });
+      controller.close();
+    } }),
+  } });
+  assert.equal(await sendVoiceMessage(chat, "Price?"), "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每交易單位，成交時間 2025-01-02T13:30:00+08:00。");
+});
+
 function fixture(overrides: Partial<VoiceWindow> = {}) {
   const mics: Mic[] = [];
   class Mic implements Recognition {

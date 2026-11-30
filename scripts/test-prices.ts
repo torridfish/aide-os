@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseQuote } from "../lib/live/price.ts";
+import { priceTools } from "../lib/live/tools.ts";
+import { spokenPrice } from "../lib/live/speech.ts";
 
 const row = { c: "2330", n: "台積電", z: "123.4500", d: "20261127", t: "13:30:00" };
 test("quote uses the requested instrument, last trade and exchange time", () => {
@@ -13,4 +15,28 @@ test("missing or mismatched trades never substitute yesterday's close", () => {
     assert.throws(() => parseQuote("2330", { msgArray: [{ ...row, ...change }] }));
   }
   assert.equal(parseQuote("2330", { msgArray: [{ ...row, t: undefined }] }).asOf, null);
+});
+
+test("demo never supplies a different instrument and live errors are logged", async (t) => {
+  const error = t.mock.method(console, "error", () => {});
+  const tool = priceTools("demo")!.getPrice;
+  assert.deepEqual(await tool.execute!({ symbol: "0050" }, { toolCallId: "t", messages: [] }), { ok: false, symbol: "0050", demo: true });
+  process.env.MD2UI_HERMES_BIN = "/bin/false";
+  error.mock.resetCalls();
+  const live = priceTools("hermes")!.getPrice;
+  assert.deepEqual(await live.execute!({ symbol: "2330" }, { toolCallId: "t", messages: [] }), { ok: false, symbol: "2330", demo: false });
+  assert.equal(error.mock.callCount(), 1);
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(async () => {
+    await live.execute!({ symbol: "2330" }, { toolCallId: "t", messages: [], abortSignal: controller.signal });
+  });
+  delete process.env.MD2UI_HERMES_BIN;
+});
+
+test("voice summary uses the checked result, source time and demo label", () => {
+  const output = { ok: true as const, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD" as const, asOf: "2025-01-02T13:30:00+08:00" };
+  assert.equal(spokenPrice(output), "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每交易單位，成交時間 2025-01-02T13:30:00+08:00。");
+  assert.equal(spokenPrice({ ...output, demo: false }), "台積電，代號 2330，成交價 123.45 新台幣，每交易單位，成交時間 2025-01-02T13:30:00+08:00。");
+  assert.equal(spokenPrice({ ok: false, demo: true, symbol: "2330" }), "無法取得 2330 的成交價，請稍後再試。");
 });

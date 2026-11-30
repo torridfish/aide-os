@@ -13,6 +13,7 @@
     "test:parser": "node scripts/test-parser.ts",
     "e2e:m1": "node scripts/e2e-m1.ts",
     "test:m3": "node --test scripts/test-prices.ts",
+    "live:price": "node scripts/live-price.ts",
     "e2e:m3:price": "node scripts/e2e-m3-price.ts"
   },
   "dependencies": {
