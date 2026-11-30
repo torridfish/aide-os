@@ -69,5 +69,5 @@ export async function askByVoice(page: Page, text: string) {
 
 export async function stopAfterVoiceReply(page: Page) {
   await page.waitForFunction(() => Boolean(window.acceptanceVoice.finishPlayback));
-  await page.getByRole("button", { name: "停止語音", exact: true }).click();
+  await page.getByRole("button", { name: /停止語音$/ }).click();
 }

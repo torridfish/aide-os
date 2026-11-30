@@ -81,7 +81,10 @@ try {
     await page.goto(`http://127.0.0.1:${appPort}/`);
     assert.equal(await page.getByRole("textbox").count(), 0);
     await askByVoice(page, "台積電 2330 現在多少錢？");
-    await stopAfterVoiceReply(page);
+    await page.waitForFunction(() => Boolean(window.acceptanceVoice.finishPlayback));
+    await page.evaluate(() => window.acceptanceVoice.finishPlayback!());
+    const mic = page.getByRole("navigation", { name: "助理控制" });
+    await mic.getByRole("button", { name: "聆聽中 · 停止語音" }).getByText("聆聽中 · 停止", { exact: true }).waitFor();
     const stage = page.getByTestId("voice-stage");
     const card = stage.getByLabel("成交價");
     await card.getByText("123.45", { exact: true }).waitFor({ timeout: 20000 }).catch(async (e) => {
@@ -98,14 +101,26 @@ try {
     assert.equal(await updated.getAttribute("datetime"), "2025-01-02T13:30:00+08:00");
     assert.equal(await updated.getAttribute("title"), "2025年1月2日 下午1:30");
     await stage.getByText("台積電 2330 成交 123.45 元。", { exact: true }).waitFor();
-    await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}/m3-price-mobile.png`, fullPage: true });
     assert.equal(await card.getByText("123.45", { exact: true }).isVisible(), true);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await askByVoice(page, "0050 成交價多少？");
+    let releaseRequest!: () => void;
+    const waitingForTest = new Promise<void>((resolve) => { releaseRequest = resolve; });
+    await page.route("**/api/chat", async (route) => {
+      await waitingForTest;
+      await route.continue();
+    });
+    try {
+      await page.evaluate(() => window.acceptanceVoice.say!("0050 成交價多少？"));
+      await mic.getByRole("button", { name: "思考中 · 停止語音" }).getByText("思考中 · 停止", { exact: true }).waitFor();
+      assert.equal(await card.getByText("123.45", { exact: true }).isVisible(), true);
+    } finally {
+      releaseRequest();
+    }
     await stopAfterVoiceReply(page);
+    await page.unroute("**/api/chat");
     await card.getByText("無法取得成交價").waitFor({ timeout: 20000 });
     await page.locator('[data-stage-status="idle"]').waitFor();
     assert.equal(await stage.getByText("摘要", { exact: true }).count(), 0);

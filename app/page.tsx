@@ -32,6 +32,7 @@ export default function AssistantPage() {
     return stamps.current.get(message.id)!;
   });
   const voiceUnavailable = Boolean(loop?.unavailable);
+  const stopLabel = `${stageStatus.label} · 停止`;
   const showNotice = stageStatus.tone === "error" && !(historyOpen && error);
 
   useEffect(() => {
@@ -103,7 +104,7 @@ export default function AssistantPage() {
         <div className="grid w-full max-w-xs grid-cols-2 gap-1.5 rounded-[1.5rem] border border-border bg-white/85 p-1.5 shadow-[0_14px_40px_rgba(28,43,37,0.09)] backdrop-blur-xl">
           <button
             type="button"
-            aria-label={voiceActive ? "停止語音" : voiceUnavailable ? "麥克風不可用" : busy ? "中斷回覆並開始語音" : "開始語音"}
+            aria-label={voiceActive ? `${stopLabel}語音` : voiceUnavailable ? "麥克風不可用" : busy ? "中斷回覆並開始語音" : "開始語音"}
             aria-pressed={voiceActive}
             disabled={!loop || voiceUnavailable}
             onClick={voiceActive ? stopConversation : async () => {
@@ -122,7 +123,7 @@ export default function AssistantPage() {
             )}
           >
             <Icon name={voiceActive ? "stop" : voiceUnavailable ? "mic-off" : "microphone"} className="size-5 shrink-0" />
-            <span>{voiceActive ? "停止語音" : voiceUnavailable ? "麥克風不可用" : busy ? "語音插話" : "麥克風"}</span>
+            <span className="text-balance">{voiceActive ? stopLabel : voiceUnavailable ? "麥克風不可用" : busy ? "語音插話" : "麥克風"}</span>
           </button>
           <button
             type="button"
