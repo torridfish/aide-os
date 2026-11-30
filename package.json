@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "mock:openai": "node scripts/mock-openai.mjs",
+    "test:m2": "node --test scripts/test-m2.ts",
     "test:parser": "node scripts/test-parser.ts",
     "e2e:m1": "node scripts/e2e-m1.ts"
   },
@@ -24,11 +25,14 @@
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
     "tailwind-merge": "^3.3.1",
+    "unified": "^11.0.5",
     "zod": "^4.1.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",

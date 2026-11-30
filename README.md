@@ -33,7 +33,7 @@ A card is a fenced block whose info string starts with `card:`:
 - **Frontend**: Next.js (App Router) + Vercel AI SDK 5 (`useChat`), shadcn/ui for component library.
 - **Backend**: thin route handler proxying to an **OpenAI-compatible endpoint** (Hermes `hermes proxy` or api_server). API keys only on the server.
 - **Cards**: registry maps `card:<name>` → { zod schema, React component, skeleton }. Start with: `weather`, `calendar`, `list`, `countdown`, `chart`, `progress`. Extend freely.
-- **Voice (M3+)**: browser Web Speech API for STT first; TTS via the same endpoint or Piper later.
+- **Voice (M2)**: browser Web Speech recognition and synthesis use the browser language. Each completed voice turn goes through the same streaming chat as typed input.
 - **Kiosk (M4)**: full-screen layout, always-on display profile for a spare Android phone in a browser.
 
 ## Milestones
@@ -49,16 +49,24 @@ A card is a fenced block whose info string starts with `card:`:
 - UI polish runs the **design-grind** loop: capture states → parallel reviewer agents score (typography, hierarchy, spacing, contrast, consistency, clarity, overall) → implement → recapture until 9/10.
 - Every session works inside T3 Code (`t3`) so progress is visible to the user from a browser.
 
-## Running (M1)
+## Running
 
 ```bash
 npm install
 cp .env.example .env.local   # fill MD2UI_BASE_URL / MD2UI_API_KEY / MD2UI_MODEL
 npm run dev                  # http://localhost:3000
 npm run build                # production build + typecheck
+npm run test:m2              # simulated speech events, playback, stop/restart and text fallback
 npm run e2e:m1               # mock OpenAI server → next dev → curl /api/chat, asserts streaming + card hydration
 ```
 
 - Card registry: `components/cards/registry.tsx` (components) + `lib/cards/schemas.ts` (zod schemas, also used for the system prompt).
 - Streaming splitter: `lib/md2ui/split-blocks.ts`; resolution + fallbacks: `lib/cards/resolve.ts`, `components/cards/fallback-cards.tsx`.
 - Mock upstream: `scripts/mock-openai.mjs` (`npm run mock:openai`).
+
+### Android voice acceptance
+
+1. Open the running app in Android Chrome over trusted HTTPS. Tap **Start voice**, allow microphone access and wait for **Listening…**.
+2. With the phone speaker on, ask for a weather card and a one-sentence summary. Check that one user message appears, the card renders during the stream, and the phone reads only the summary.
+3. Wait for **Listening…** again. Ask a follow-up without touching the phone and check the chat for duplicate turns or captured speaker audio.
+4. Tap **Stop voice** during playback. Confirm audio stops, the microphone stays off and a typed message works. Block microphone access in site settings and start voice again to check the permission message and typed fallback.

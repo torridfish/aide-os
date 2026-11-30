@@ -1,32 +1,78 @@
 "use client";
 
-import { useChat } from "@ai-sdk/react";
+import { Chat, useChat } from "@ai-sdk/react";
+import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
 import { MessageContent } from "@/components/message-content";
 import { cn } from "@/lib/utils";
+import { createVoiceLoop, type VoiceState } from "@/lib/voice/loop";
+import { sendVoiceMessage } from "@/lib/voice/chat";
+
+const voiceLabels = {
+  idle: "Voice off",
+  starting: "Starting microphone…",
+  listening: "Listening…",
+  thinking: "Waiting for reply…",
+  speaking: "Reading reply aloud…",
+  restarting: "Preparing to listen…",
+};
 
 export default function ChatPage() {
-  const { messages, sendMessage, status, stop, error } = useChat();
+  const [chat] = useState(() => new Chat<UIMessage>({}));
+  const { messages, sendMessage, status, stop, error } = useChat({ chat });
+  const [voice, setVoice] = useState<VoiceState>({ phase: "idle" });
+  const [loop, setLoop] = useState<ReturnType<typeof createVoiceLoop> | null>(null);
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
+  const voiceActive = voice.phase !== "idle";
+
+  useEffect(() => {
+    const session = createVoiceLoop(window, (text) => sendVoiceMessage(chat, text), setVoice);
+    setLoop(session);
+    const leavePage = () => session.stop();
+    window.addEventListener("pagehide", leavePage);
+    return () => {
+      window.removeEventListener("pagehide", leavePage);
+      session.stop();
+    };
+  }, [chat]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
+  const stopConversation = () => {
+    loop?.stop();
+    if (busy) void stop();
+  };
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const text = input.trim();
     if (!text || busy) return;
-    sendMessage({ text });
+    loop?.stop();
+    void sendMessage({ text });
     setInput("");
   };
 
   return (
     <main className="mx-auto flex h-dvh max-w-2xl flex-col">
-      <header className="border-b px-4 py-3">
-        <h1 className="font-semibold tracking-tight">md2ui</h1>
+      <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <div>
+          <h1 className="font-semibold tracking-tight">md2ui</h1>
+          <p role="status" className="text-muted-foreground text-sm">
+            {loop?.unavailable ? `${loop.unavailable} You can type a message.` : voice.notice ?? voiceLabels[voice.phase]}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="min-h-11 shrink-0 rounded-md border px-3 text-sm disabled:opacity-50"
+          disabled={!loop || !!loop.unavailable || (!voiceActive && busy)}
+          onClick={voiceActive ? stopConversation : () => loop?.start()}
+        >
+          {voiceActive ? "Stop voice" : "Start voice"}
+        </button>
       </header>
 
       <section className="flex-1 space-y-6 overflow-y-auto px-4 py-6" aria-live="polite">
@@ -71,11 +117,11 @@ export default function ChatPage() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Message md2ui"
-          className="bg-background focus-visible:ring-ring/50 flex-1 rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
+          className="bg-background focus-visible:ring-ring/50 min-w-0 flex-1 rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-[3px]"
           aria-label="Message"
         />
         {busy ? (
-          <button type="button" onClick={stop} className="rounded-md border px-4 text-sm">
+          <button type="button" onClick={stopConversation} className="rounded-md border px-4 text-sm">
             Stop
           </button>
         ) : (
