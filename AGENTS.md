@@ -25,7 +25,7 @@ The PR body must carry the real browser evidence for the change, so a reviewer c
 - Screenshots of each user-visible state (idle, listening, speaking, error, and each card).
 - A short screen recording (GIF or MP4, kept under a few MB) of the interactive acceptance steps, recorded from an actual browser session.
 
-Store the media under `docs/assets/<topic>/` in the branch and embed it in the PR body with repo-relative paths, under the Demo section. Capture the evidence from the real app, never mock up or fabricate screenshots. The independent Claude Code reviewer checks the same PR evidence before returning its verdict.
+Embed PR media with GitHub blob URLs pointing at the head branch, in image syntax, for example `![Idle](https://github.com/torridfish-bot/md2ui/blob/voice-stage/docs/assets/voice-stage/idle.png)`. Do not use repo-relative paths in a PR body: GitHub resolves them against the base branch, so the media 404s until the PR merges. GitHub does not play repository MP4 files inline, so keep an MP4 as a plain link and provide the interactive recording as a GIF in image syntax. Capture the evidence from the real app, never mock up or fabricate screenshots. The independent Claude Code reviewer checks the same PR evidence before returning its verdict.
 
 ## Commit messages
 
