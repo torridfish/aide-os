@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { Chat } from "@ai-sdk/react";
 import type { UIMessage, UIMessageChunk } from "ai";
+import { liveDataPrompt } from "../lib/live/calendar-tools.ts";
 import { parseTasks, taskResult } from "../lib/live/tasks.ts";
 import { spokenTasks } from "../lib/live/tasks-speech.ts";
 import { taskTools } from "../lib/live/tasks-tools.ts";
@@ -42,9 +43,15 @@ test("empty, overlong and oversized checklists fail closed or stay honest", () =
   assert.throws(() => parseTasks({ source: "會議記錄", updated: "2026-11-28", markdown: tooMany }));
 });
 
-test("taskTools demo sets demo=true, honors failure switch, and unset disables tools", async () => {
+test("taskTools stays disabled by default until opted in, sets demo=true, and honors failure switch", async () => {
+  delete process.env.MD2UI_ENABLE_TASKS;
   assert.equal(taskTools(undefined), undefined);
-  const tools = taskTools("demo");
+  assert.equal(taskTools("demo"), undefined);
+  assert.equal(taskTools("hermes"), undefined);
+  assert.doesNotMatch(liveDataPrompt("base"), /getTasks/);
+  assert.match(liveDataPrompt("base", { tasks: true }), /getTasks/);
+
+  const tools = taskTools("demo", true);
   assert.ok(tools);
   const ok = taskResult.parse(await tools.getTasks.execute!({}, { toolCallId: "t1", messages: [] }));
   assert.equal(ok.ok, true);
@@ -59,7 +66,7 @@ test("taskTools demo sets demo=true, honors failure switch, and unset disables t
   }
 });
 
-test("spokenTasks summarizes checked results, strips link URLs, and handles empty/all-done/failure", () => {
+test("spokenTasks summarizes checked results, omits missing dates, strips link URLs, and handles empty/all-done/failure", () => {
   const mixed = spokenTasks({
     ok: true,
     demo: true,
@@ -71,6 +78,10 @@ test("spokenTasks summarizes checked results, strips link URLs, and handles empt
     ],
   });
   assert.equal(mixed, "模擬資料：會議記錄，更新於 2025-01-02，共有 2 項待辦，1 項未完成、1 項已完成。未完成：檢查 報告。");
+  assert.equal(
+    spokenTasks({ ok: true, demo: false, source: "會議記錄", tasks: [{ text: "A", done: false }] }),
+    "會議記錄，共有 1 項待辦，1 項未完成。未完成：A。",
+  );
   assert.equal(
     spokenTasks({ ok: true, demo: false, source: "會議記錄", updated: "2026-11-28", tasks: [{ text: "A", done: true }] }),
     "會議記錄，更新於 2026-11-28，共有 1 項待辦，已全部完成。",
@@ -156,6 +167,19 @@ try:
     raise AssertionError("infinite pagination must fail")
 except RuntimeError:
     pass
+
+no_date = t.fetch_tasks("nodate", call=lambda n, a: "[nodate] 筆記\\nin: team | rev 1\\n---\\n- [ ] item")
+assert no_date["updated"] is None
+
+import os
+os.environ["MD2UI_MAGPIE_HUB"] = "https://example.com/mcp"
+try:
+    t._hub_url()
+    raise AssertionError("remote hub must be rejected")
+except ValueError:
+    pass
+finally:
+    os.environ.pop("MD2UI_MAGPIE_HUB", None)
 
 print("OK")
 `;

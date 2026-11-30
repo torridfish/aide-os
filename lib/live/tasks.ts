@@ -8,7 +8,7 @@ export const task = z.object({
 const taskPayload = z.object({
   source: z.string().trim().min(1).max(200),
   location: z.string().trim().min(1).max(200).optional(),
-  updated: z.string().trim().min(1).max(40),
+  updated: z.string().trim().min(1).max(40).optional(),
   tasks: z.array(task).max(200),
 });
 
@@ -20,7 +20,7 @@ export const taskResult = z.discriminatedUnion("ok", [
 const rawTaskFeed = z.object({
   source: z.string().trim().min(1).max(200),
   location: z.string().trim().max(200).nullable().optional(),
-  updated: z.string().trim().min(1).max(40),
+  updated: z.string().trim().max(40).nullable().optional(),
   markdown: z.string(),
 });
 
@@ -48,5 +48,11 @@ export function parseTasks(raw: unknown) {
     items.push(task.parse({ done: match[1].toLowerCase() === "x", text }));
   }
   const cleanLocation = location?.trim() || undefined;
-  return taskPayload.parse({ source, ...(cleanLocation ? { location: cleanLocation } : {}), updated, tasks: items });
+  const cleanUpdated = updated?.trim() || undefined;
+  return taskPayload.parse({
+    source,
+    ...(cleanLocation ? { location: cleanLocation } : {}),
+    ...(cleanUpdated ? { updated: cleanUpdated } : {}),
+    tasks: items,
+  });
 }
