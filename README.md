@@ -64,6 +64,10 @@ npm run e2e:m1               # mock OpenAI server → next dev → curl /api/cha
 - Streaming splitter: `lib/md2ui/split-blocks.ts`; resolution + fallbacks: `lib/cards/resolve.ts`, `components/cards/fallback-cards.tsx`.
 - Mock upstream: `scripts/mock-openai.mjs` (`npm run mock:openai`).
 
+### Security note
+
+`MD2UI_LIVE_MODE=hermes` exposes your real TWSE and Google Calendar data to anyone who can reach the Next.js server. The app has no authentication yet, so run it only on a trusted private network or add authentication before exposing it publicly.
+
 ### M3 read-only prices
 
 Set `MD2UI_LIVE_MODE=hermes` to enable `getPrice`. It asks the installed Hermes CLI for its fully bootstrapped runtime, then calls Hermes `tools.terminal_tool.terminal_tool` to read TWSE-listed stock and ETF prices. Only the symbol is an argument; the public HTTPS endpoint is fixed. Unset mode disables live tools. OTC securities are not supported.
