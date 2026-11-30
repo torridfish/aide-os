@@ -121,8 +121,30 @@ try {
     await retry.click();
     assert.equal((await retryRequest).postDataJSON().messages.at(-1).parts[0].text, "0050 成交價多少？");
     await page.locator('[data-stage-status="idle"]').waitFor();
+    let previousClose = 125;
+    await page.route("**/api/chat", async (route) => {
+      const response = await route.fetch();
+      const stream = await response.text();
+      assert.match(stream, /"previousClose":121/);
+      await route.fulfill({ response, body: stream.replace('"previousClose":121', `"previousClose":${previousClose}`) });
+    });
+    for (const sample of [
+      { close: 125, label: "下跌 -1.55 (-1.24%)", color: "rgb(17, 107, 54)", time: "3 分鐘前" },
+      { close: 123.45, label: "持平 0.00 (0.00%)", color: "rgb(76, 94, 84)", time: "2025年1月2日 下午1:30" },
+    ]) {
+      previousClose = sample.close;
+      if (sample.close === 123.45) await page.clock.setFixedTime(new Date("2025-01-10T13:33:00+08:00"));
+      await page.getByRole("button", { name: "輸入文字" }).click();
+      await page.getByRole("textbox", { name: "訊息輸入" }).fill("台積電 2330 現在多少錢？");
+      await page.getByRole("button", { name: "送出訊息" }).click();
+      const change = card.getByText(sample.label);
+      await change.waitFor();
+      await card.getByText(sample.time, { exact: true }).waitFor();
+      assert.equal(await change.evaluate((el) => getComputedStyle(el).color), sample.color);
+      await page.locator('[data-stage-status="idle"]').waitFor();
+    }
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, card: await card.first().innerText(), screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));
+    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", toolInput: input.input, cases: ["rise", "fall", "flat", "absolute time for an older quote", "retry", "interrupted tool history"], screenshot: `${OUT}/m3-price-mobile.png` }, null, 2));
   } finally { await browser.close(); }
 } catch (error) {
   console.error(error);
