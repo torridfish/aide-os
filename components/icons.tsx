@@ -148,6 +148,11 @@ const paths: Record<IconName, React.ReactNode> = {
 
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   const { iconStyle } = useIconStyle();
+  const strokeWidth = name === "brand"
+    ? (iconStyle === "line" ? 2.2 : 2.8)
+    : name === "check"
+      ? (iconStyle === "line" ? 2.5 : 3.2)
+      : SVG_STYLE[iconStyle].strokeWidth;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -156,6 +161,7 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
       aria-hidden="true"
       {...SVG_STYLE[iconStyle]}
       {...props}
+      style={{ ...props.style, strokeWidth }}
     >
       {name === "voice-waiting" ? (
         <g fill="currentColor" stroke="none">
