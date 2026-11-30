@@ -51,11 +51,9 @@
   --error-bg: #fdf5f4;
   --error-border: #e7c6c3;
   --error-ink: #8f2d2a;
-  --status-idle: #5a6c63;
   --status-listening: #1f7a61;
   --status-waiting: #a56a1a;
   --status-speaking: #3260bc;
-  --status-error: #b43d39;
   --price-up: #a93232;
   --price-down: #116b36;
 }
@@ -165,11 +163,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .stage-content-wrap {
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-
   .panel-dialog {
     inset: auto 0.75rem 4.75rem 0.75rem;
     max-height: min(70dvh, calc(100dvh - 12rem));
@@ -184,11 +177,6 @@
     .stage-grid > .stage-summary {
       /* Match the card's top padding and border. */
       padding-top: calc(1.25rem + 1px);
-    }
-
-    .stage-content-wrap {
-      margin-top: auto;
-      margin-bottom: auto;
     }
 
     .panel-dialog {
