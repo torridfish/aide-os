@@ -112,31 +112,31 @@ test("spoken summaries contain at most three explicit lines and exclude card bod
 
 test("listening, waiting, speaking and errors have distinct stage states", () => {
   assert.deepEqual(getStageStatus({ phase: "listening" }, false), {
-    tone: "listening", label: "Listening", detail: "Speak naturally. I’m listening.",
+    tone: "listening", label: "聆聽中", detail: "直接說就好，我在聽。",
   });
   assert.deepEqual(getStageStatus({ phase: "thinking" }, false), {
-    tone: "waiting", label: "Thinking", detail: "Waiting for a reply…",
+    tone: "waiting", label: "思考中", detail: "正在準備回覆…",
   });
   assert.deepEqual(getStageStatus({ phase: "speaking" }, false), {
-    tone: "speaking", label: "Speaking", detail: "Reading the reply aloud…",
+    tone: "speaking", label: "朗讀中", detail: "正在朗讀回覆…",
   });
   assert.deepEqual(getStageStatus({ phase: "idle" }, false, new Error("Upstream unavailable")), {
-    tone: "error", label: "Something went wrong", detail: "Upstream unavailable",
+    tone: "error", label: "發生錯誤", detail: "Upstream unavailable",
   });
 });
 
 test("an unavailable voice browser is shown as an error state when idle", () => {
-  assert.deepEqual(getStageStatus({ phase: "idle" }, false, undefined, "Open this page over HTTPS to use the microphone."), {
-    tone: "error", label: "Voice unavailable", detail: "Open this page over HTTPS to use the microphone.",
+  assert.deepEqual(getStageStatus({ phase: "idle" }, false, undefined, "請用 HTTPS 開啟此頁面才能使用麥克風。"), {
+    tone: "error", label: "語音不可用", detail: "請用 HTTPS 開啟此頁面才能使用麥克風。",
   });
-  assert.deepEqual(getStageStatus({ phase: "idle" }, true, undefined, "Open this page over HTTPS to use the microphone."), {
-    tone: "waiting", label: "Thinking", detail: "Waiting for a reply…",
+  assert.deepEqual(getStageStatus({ phase: "idle" }, true, undefined, "請用 HTTPS 開啟此頁面才能使用麥克風。", true), {
+    tone: "waiting", label: "思考中", detail: "正在準備回覆…",
   });
 });
 
 test("an error outranks an unavailable voice browser", () => {
-  assert.deepEqual(getStageStatus({ phase: "idle" }, false, new Error("Upstream unavailable"), "This browser does not support voice chat."), {
-    tone: "error", label: "Something went wrong", detail: "Upstream unavailable",
+  assert.deepEqual(getStageStatus({ phase: "idle" }, false, new Error("Upstream unavailable"), "此瀏覽器不支援語音對話。"), {
+    tone: "error", label: "發生錯誤", detail: "Upstream unavailable",
   });
 });
 

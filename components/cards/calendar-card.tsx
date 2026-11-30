@@ -60,7 +60,7 @@ function CalendarErrorCard({ message, hint }: { message: string; hint: string })
         <CardTitle className="text-xl text-[var(--error-ink)]">{message}</CardTitle>
       </CardHeader>
       <CardContent className="border-t border-[var(--error-border)]/70 pt-3">
-        <p role="status" className="text-sm leading-relaxed text-[var(--error-ink)]/85">
+        <p role="status" className="text-sm leading-relaxed text-foreground/80">
           {hint}
         </p>
       </CardContent>
@@ -102,12 +102,12 @@ export function CalendarCard({ state, output }: { state: string; output?: unknow
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5">
           <Icon name="calendar" className="size-3.5 text-primary" />
-          <span>{data.demo ? "模擬資料" : "Google 行事曆"}</span>
+          <span>行事曆 · {data.events.length} 筆</span>
         </p>
         <CardTitle className="text-xl">{formatRangeTitle(data.startDate, data.days)}</CardTitle>
         <CardAction>
-          <Badge variant="secondary" className="px-2.5 py-1 text-xs font-medium tabular-nums">
-            {data.events.length} 筆
+          <Badge variant="secondary" className="px-2.5 py-1 text-xs font-medium">
+            {data.demo ? "模擬資料" : "Google"}
           </Badge>
         </CardAction>
       </CardHeader>
@@ -120,7 +120,7 @@ export function CalendarCard({ state, output }: { state: string; output?: unknow
                 className="border-l-2 border-primary/70 pl-3"
               >
                 <p className="text-[15px] font-medium leading-snug text-foreground">{event.summary}</p>
-                <CardDescription className="mt-0.5 text-xs tabular-nums">
+                <CardDescription className="mt-1 text-[13px] tabular-nums">
                   <time dateTime={event.start}>{formatCardEventTime(event, data.startDate, data.days)}</time>
                 </CardDescription>
               </li>

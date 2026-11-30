@@ -33,8 +33,8 @@ export function createVoiceLoop(
   const Recognizer = win.SpeechRecognition ?? win.webkitSpeechRecognition;
   const Utterance = win.SpeechSynthesisUtterance;
   const synth = win.speechSynthesis;
-  const unavailable = !win.isSecureContext ? "Open this page over HTTPS to use the microphone."
-    : !Recognizer || !Utterance || !synth ? "This browser does not support voice chat." : undefined;
+  const unavailable = !win.isSecureContext ? "請用 HTTPS 開啟此頁面才能使用麥克風。"
+    : !Recognizer || !Utterance || !synth ? "此瀏覽器不支援語音對話。" : undefined;
   const lang = win.navigator.language;
   let active = false;
   let generation = 0;
@@ -88,7 +88,7 @@ export function createVoiceLoop(
       };
       utterance.onerror = playbackFailed;
       function playbackFailed() {
-        if (playback === utterance) stop("Speech playback failed. You can type a message.");
+        if (playback === utterance) stop("語音播放失敗，可以改用打字。");
       }
       try {
         synth.speak(utterance);
@@ -106,7 +106,7 @@ export function createVoiceLoop(
       const answer = await send(text);
       if (turn === generation) speak(answer);
     } catch {
-      if (turn === generation) stop("Voice chat interrupted. You can type a message.");
+      if (turn === generation) stop("語音對話中斷，可以改用打字。");
     }
   }
 
@@ -136,12 +136,12 @@ export function createVoiceLoop(
       recognition.onerror = ({ error }) => {
         if (mic !== recognition || error === "no-speech") return;
         const denied = error === "not-allowed" || error === "service-not-allowed";
-        stop(denied ? "Microphone permission denied. You can type a message." : `Microphone error (${error}). You can type a message.`);
+        stop(denied ? "麥克風權限被拒絕，可以改用打字。" : `麥克風錯誤（${error}），可以改用打字。`);
       };
       changed({ phase: "starting" });
       recognition.start();
     } catch {
-      stop("Microphone could not start. Check site permissions or type a message.");
+      stop("麥克風無法啟動，請檢查網站權限或改用打字。");
     }
   }
 

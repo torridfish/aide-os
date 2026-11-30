@@ -1,5 +1,6 @@
 import { Icon } from "@/components/icons";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { priceResult } from "@/lib/live/price";
 
@@ -28,7 +29,7 @@ function PriceErrorCard({ symbol, message, hint }: { symbol?: string; message: s
         <CardTitle className="text-xl text-[var(--error-ink)]">{message}</CardTitle>
       </CardHeader>
       <CardContent className="border-t border-[var(--error-border)]/70 pt-3">
-        <p role="status" className="text-sm leading-relaxed text-[var(--error-ink)]/85">
+        <p role="status" className="text-sm leading-relaxed text-foreground/80">
           {hint}
         </p>
       </CardContent>
@@ -76,9 +77,14 @@ export function PriceCard({ state, output }: { state: string; output?: unknown }
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5">
           <Icon name="trending" className="size-3.5 text-primary" />
-          <span>{data.demo ? "模擬資料" : "臺灣證券交易所"} · {data.symbol}</span>
+          <span>股價 · {data.symbol}</span>
         </p>
         <CardTitle className="text-xl">{data.name}</CardTitle>
+        <CardAction>
+          <Badge variant="secondary" className="px-2.5 py-1 text-xs font-medium">
+            {data.demo ? "模擬資料" : "證交所"}
+          </Badge>
+        </CardAction>
       </CardHeader>
       <CardContent className="space-y-2.5 border-t border-border/70 pt-4">
         <p className="flex items-baseline leading-none">
@@ -87,7 +93,7 @@ export function PriceCard({ state, output }: { state: string; output?: unknown }
           </span>
           <span className="ml-1.5 text-sm font-medium text-muted-foreground">TWD / 股</span>
         </p>
-        <CardDescription className="text-xs">
+        <CardDescription className="text-[13px]">
           {data.asOf ? (
             <>
               成交時間{" "}

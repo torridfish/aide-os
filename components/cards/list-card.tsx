@@ -15,13 +15,13 @@ export function ListCard({ props }: { props: ListProps }) {
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5">
           <Icon name="list" className="size-3.5 text-primary" />
-          <span>{hasChecks ? "Checklist" : "List"}</span>
+          <span>{hasChecks ? "清單" : "清單"}</span>
         </p>
         {props.title && <CardTitle className="text-xl">{props.title}</CardTitle>}
         {hasChecks && items.length > 0 && (
           <CardAction>
             <Badge variant="secondary" className="px-2.5 py-1 text-xs font-medium tabular-nums">
-              {doneCount}/{items.length} ready
+              已完成 {doneCount}/{items.length}
             </Badge>
           </CardAction>
         )}
