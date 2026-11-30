@@ -4,8 +4,10 @@ import { memo } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { isAllowedImageSrc } from "@/lib/aide-os/security";
+import { cn } from "@/lib/utils";
 
 const components: Components = {
+  table: ({ children }) => <div className="overflow-x-auto"><table>{children}</table></div>,
   // Remote images only from an explicit allowlist (empty by default).
   img: ({ src, alt }) =>
     isAllowedImageSrc(src) ? (
@@ -28,9 +30,9 @@ const components: Components = {
  * no rehype-raw plugin is loaded. react-markdown's default urlTransform
  * neutralises javascript:/data: links.
  */
-export const Markdown = memo(function Markdown({ text }: { text: string }) {
+export const Markdown = memo(function Markdown({ text, className }: { text: string; className?: string }) {
   return (
-    <div className="md text-[15px] leading-relaxed">
+    <div className={cn("md text-[15px] leading-relaxed", className)}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml components={components}>
         {text}
       </ReactMarkdown>

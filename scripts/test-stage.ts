@@ -49,7 +49,7 @@ test("a reply without a card clears the stale card instead of pairing it with ne
     message("u2", "user", "What time is it?"),
     message("a2", "assistant", "It is 3pm."),
   ], false);
-  assert.equal(stage.summary, "It is 3pm.");
+  assert.equal(stage.markdown, "It is 3pm.");
   assert.equal(stage.card, undefined);
 });
 
@@ -208,13 +208,14 @@ test("interrupting a reply clears its incomplete card from the stage until the n
   assert.equal(pending.liveCard?.type, "price");
   assert.equal(pending.summary, "正在查詢成交價…");
   assert.deepEqual(selectStage(messages, false, "a1"), { summary: "", card: undefined, liveCard: undefined });
-  assert.equal(selectStage([...messages, message("a2", "assistant", "收到。")], false, "a1").summary, "收到。");
+  assert.equal(selectStage([...messages, message("a2", "assistant", "收到。")], false, "a1").markdown, "收到。");
 });
 
-test("prose without a card keeps the entire reply on the stage", () => {
-  const paragraphs = ["第一段。", "第二段。", "第三段。", "第四段。"];
-  const stage = selectStage([message("a1", "assistant", paragraphs.join("\n\n"))], false);
-  assert.equal(stage.summary, paragraphs.join("\n"));
+test("prose without a card preserves Markdown lists, code and tables", () => {
+  const markdown = ["文字回覆。", "1. 開啟終端機。\n2. 輸入指令。", "```sh\nls -la\n```", "| 參數 | 用途 |\n| --- | --- |\n| -a | 隱藏檔案 |", "最後一段。"].join("\n\n");
+  const stage = selectStage([message("a1", "assistant", markdown)], false);
+  assert.equal(stage.markdown, markdown);
+  assert.equal(stage.summary, "");
   assert.equal(stage.card, undefined);
 });
 
@@ -227,5 +228,5 @@ test("a text-only reply clears a stale live card", () => {
   ], false);
   assert.equal(stage.liveCard, undefined);
   assert.equal(stage.card, undefined);
-  assert.equal(stage.summary, "不客氣。");
+  assert.equal(stage.markdown, "不客氣。");
 });
