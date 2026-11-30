@@ -29,7 +29,8 @@ def main(start, days):
             detail = str(result.get("output", ""))
             reason = "OAuth refresh failed (invalid_scope)" if "invalid_scope" in detail else "read command failed"
             raise RuntimeError(f"Google Calendar {reason}")
-        page = json.loads(result["output"])
+        page = [{key: item.get(key, "") for key in ("id", "summary", "start", "end")}
+                for item in json.loads(result["output"])]
         if len(page) > 100:
             raise RuntimeError("Calendar result exceeds the 100-event per-calendar safety limit")
         events.extend(page)
