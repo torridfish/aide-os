@@ -157,4 +157,4 @@ See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the workflow.
 
 ## License
 
-The project owner has not selected a license. Do not assume permission to use, modify, or distribute this project.
+The project uses the MIT License. See [LICENSE](LICENSE).
