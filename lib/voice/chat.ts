@@ -10,8 +10,8 @@ export async function sendVoiceMessage(chat: Chat<UIMessage>, text: string): Pro
   if (answer?.role !== "assistant") throw new Error("Missing assistant reply");
   const quotes = answer.parts.filter((part): part is ToolUIPart => part.type === "tool-getPrice");
   if (quotes.length) return quotes.flatMap((part) => {
-    const spoken = part.state === "output-available" ? spokenPrice(part.output) : "無法取得成交價，請稍後再試。";
-    return spoken ? [spoken] : [];
+    const spoken = part.state === "output-available" ? spokenPrice(part.output) : null;
+    return [spoken ?? "無法取得成交價，請稍後再試。"];
   }).join("\n");
   return answer.parts.flatMap((part) => part.type === "text" ? [spokenText(part.text)] : []).join("\n").trim();
 }

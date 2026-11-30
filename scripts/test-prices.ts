@@ -36,7 +36,7 @@ test("demo never supplies a different instrument and live errors are logged", as
 
 test("voice summary uses the checked result, source time and demo label", () => {
   const output = { ok: true as const, demo: true, symbol: "2330", name: "台積電", price: 123.45, currency: "TWD" as const, asOf: "2025-01-02T13:30:00+08:00" };
-  assert.equal(spokenPrice(output), "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每交易單位，成交時間 2025-01-02T13:30:00+08:00。");
-  assert.equal(spokenPrice({ ...output, demo: false }), "台積電，代號 2330，成交價 123.45 新台幣，每交易單位，成交時間 2025-01-02T13:30:00+08:00。");
+  assert.equal(spokenPrice(output), "模擬資料：台積電，代號 2330，成交價 123.45 新台幣，每股，成交時間 2025年1月2日 下午1:30。");
+  assert.equal(spokenPrice({ ...output, demo: false }), "台積電，代號 2330，成交價 123.45 新台幣，每股，成交時間 2025年1月2日 下午1:30。");
   assert.equal(spokenPrice({ ok: false, demo: true, symbol: "2330" }), "無法取得 2330 的成交價，請稍後再試。");
 });

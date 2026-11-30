@@ -13,7 +13,7 @@ export function PriceCard({ state, output }: { state: string; output?: unknown }
         <CardDescription>{data.demo ? "模擬資料" : "臺灣證券交易所"} · {data.symbol}</CardDescription>
         {data.ok ? <>
           <CardTitle>{data.name}</CardTitle>
-          <p className="text-2xl tabular-nums">{data.price.toLocaleString("zh-TW", { maximumFractionDigits: 6 })} TWD / 交易單位</p>
+          <p className="text-2xl tabular-nums">{data.price.toLocaleString("zh-TW", { maximumFractionDigits: 6 })} TWD / 股</p>
           <CardDescription>{data.asOf ? <time dateTime={data.asOf}>{data.asOf.replace("T", " ")}</time> : "來源未提供成交時間"}</CardDescription>
         </> : <CardTitle>無法取得成交價</CardTitle>}
       </CardHeader>
