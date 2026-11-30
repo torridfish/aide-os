@@ -15,7 +15,7 @@ export function ListCard({ props }: { props: ListProps }) {
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5">
           <Icon name="list" className="size-4 text-primary" />
-          <span>{hasChecks ? "清單" : "清單"}</span>
+          <span>清單</span>
         </p>
         {props.title && <CardTitle className="text-xl">{props.title}</CardTitle>}
         {hasChecks && items.length > 0 && (
