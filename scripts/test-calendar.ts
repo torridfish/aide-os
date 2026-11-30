@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { calendarResult, parseCalendar } from "../lib/live/calendar.ts";
 import { calendarTools, liveDataPrompt } from "../lib/live/calendar-tools.ts";
-import { spokenCalendar } from "../lib/live/calendar-speech.ts";
+import { eventTimeLabel, spokenCalendar } from "../lib/live/calendar-speech.ts";
 
 const raw = [{ id: "e1", summary: "研究會議", start: "2025-01-02T09:00:00+08:00", end: "2025-01-02T10:00:00+08:00" }];
 test("calendar keeps source event times and normalizes all-day dates", () => {
@@ -23,6 +23,14 @@ test("multi-calendar events are deduplicated and sorted", () => {
   const later = { ...raw[0], start: "2025-01-03T09:00:00+08:00", end: "2025-01-03T10:00:00+08:00" };
   const result = parseCalendar("2025-01-02", 2, [later, raw[0], later]);
   assert.deepEqual(result.events.map((e) => e.start), [raw[0].start, later.start]);
+});
+
+test("spanning and overnight events speak their own dates", () => {
+  const label = (event: Parameters<typeof eventTimeLabel>[0]) => eventTimeLabel(event, "2025-01-03", 1);
+  assert.equal(label({ allDay: false, start: "2025-01-01T09:00:00+08:00", end: "2025-01-05T17:00:00+08:00" }), "1月1日 上午9:00到1月5日 下午5:00");
+  assert.equal(label({ allDay: true, start: "2025-01-01", end: "2025-01-06" }), "2025年1月1日到2025年1月5日整日");
+  assert.match(label({ allDay: false, start: "2025-01-03T23:00:00+08:00", end: "2025-01-04T01:00:00+08:00" }), /凌晨1:00$/);
+  assert.equal(label({ allDay: false, start: "2025-01-03T10:00:00+08:00", end: "2025-01-03T11:00:00+08:00" }), "上午10:00到上午11:00");
 });
 
 test("multi-day speech states the range and each event date", () => {

@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { formatEventTime, formatTaipei } from "@/lib/live/calendar-speech";
+import { eventTimeLabel } from "@/lib/live/calendar-speech";
 import { calendarResult } from "@/lib/live/calendar";
 
 export function CalendarCard({ state, output }: { state: string; output?: unknown }) {
@@ -15,7 +15,7 @@ export function CalendarCard({ state, output }: { state: string; output?: unknow
       {data.ok && (data.events.length ? <ul className="space-y-2">
         {data.events.map((event) => <li key={`${event.id}-${event.start}`}>
           <p>{event.summary}</p>
-          <CardDescription>{event.allDay ? `${data.days > 1 ? `${formatTaipei(event.start, true)} ` : ""}整日` : <><time dateTime={event.start}>{formatEventTime(event.start, data.days > 1)}</time>–{formatEventTime(event.end, data.days > 1)}</>}</CardDescription>
+          <CardDescription><time dateTime={event.start}>{eventTimeLabel(event, data.startDate, data.days)}</time></CardDescription>
         </li>)}
       </ul> : <CardDescription>此期間沒有行程</CardDescription>)}
     </CardHeader>
