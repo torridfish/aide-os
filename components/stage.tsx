@@ -116,7 +116,12 @@ export function Stage({
               <p className="eyebrow">{isSpeaking ? "朗讀中" : "摘要"}</p>
               {isSpeaking && <VoiceWave colorClass="bg-[var(--status-speaking)]" />}
             </div>
-            <p className="whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl">
+            <p
+              className={cn(
+                "whitespace-pre-line text-pretty text-xl font-normal leading-relaxed text-foreground sm:text-2xl",
+                summary.length > 90 && "text-left",
+              )}
+            >
               {summary}
             </p>
           </div>
