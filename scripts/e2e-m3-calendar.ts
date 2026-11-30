@@ -82,8 +82,72 @@ try {
     const history = page.locator("dialog[open]");
     assert.equal(await history.getByLabel("行事曆").count(), 2);
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
+    await page.getByRole("button", { name: "Close history" }).click();
+
+    // Verify a tall multi-event card in compact 780x380 landscape keeps its title reachable and scrolls cleanly.
+    await page.setViewportSize({ width: 780, height: 380 });
+    const tallOutput = {
+      ok: true,
+      demo: true,
+      startDate: "2025-01-02",
+      days: 5,
+      events: [1, 2, 3, 4, 5].map((n) => ({
+        id: `tall-${n}`,
+        summary: `第 ${n} 場會議`,
+        start: `2025-01-0${n + 1}T09:00:00+08:00`,
+        end: `2025-01-0${n + 1}T10:00:00+08:00`,
+        allDay: false,
+      })),
+    };
+    await page.route("**/api/chat", async (route) => {
+      const sse = [
+        `data: ${JSON.stringify({ type: "start" })}`,
+        `data: ${JSON.stringify({ type: "start-step" })}`,
+        `data: ${JSON.stringify({ type: "tool-input-available", toolCallId: "tall-cal", toolName: "getCalendar", input: { startDate: "2025-01-02", days: 5 } })}`,
+        `data: ${JSON.stringify({ type: "tool-output-available", toolCallId: "tall-cal", output: tallOutput })}`,
+        `data: ${JSON.stringify({ type: "finish-step" })}`,
+        `data: ${JSON.stringify({ type: "finish" })}`,
+        "data: [DONE]",
+      ].join("\n\n") + "\n\n";
+      await route.fulfill({
+        status: 200,
+        headers: { "content-type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" },
+        body: sse,
+      });
+    });
+    await page.getByRole("button", { name: "Type a message" }).click();
+    await page.getByRole("textbox", { name: "Message" }).fill("2025年1月2日起五天有什麼行程？");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await card.getByText("2025-01-02 起 5 天").waitFor({ timeout: 20000 });
+    await page.locator('[data-stage-status="idle"]').waitFor();
+    const scrollContainer = page.getByTestId("voice-stage-scroll");
+    const tallGeometry = await page.evaluate(() => {
+      const scroller = document.querySelector('[data-testid="voice-stage-scroll"]')!;
+      const title = [...scroller.querySelectorAll('[data-slot="card-title"]')].find((el) => el.textContent?.includes("2025-01-02 起 5 天"))!;
+      const sRect = scroller.getBoundingClientRect();
+      const tRect = title.getBoundingClientRect();
+      return {
+        scrollTop: scroller.scrollTop,
+        clientHeight: scroller.clientHeight,
+        scrollHeight: scroller.scrollHeight,
+        titleTop: tRect.top,
+        scrollerTop: sRect.top,
+      };
+    });
+    assert.ok(tallGeometry.scrollHeight > tallGeometry.clientHeight, "expected 5-event calendar card to overflow 780x380 stage");
+    assert.ok(tallGeometry.titleTop >= tallGeometry.scrollerTop, `expected card title top (${tallGeometry.titleTop}) >= stage top (${tallGeometry.scrollerTop})`);
+    await scrollContainer.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const fifthVisible = await card.getByText("第 5 場會議").evaluate((el) => {
+      const scroller = document.querySelector('[data-testid="voice-stage-scroll"]')!;
+      const sRect = scroller.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      return eRect.top >= sRect.top && eRect.bottom <= sRect.bottom + 1;
+    });
+    assert.equal(fifthVisible, true, "expected 5th event to be reachable by scrolling");
+    await scrollContainer.evaluate((el) => { el.scrollTop = 0; });
+    await page.screenshot({ path: `${OUT}/m3-calendar-tall-landscape.png` });
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844", card: await card.first().innerText(), screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
+    console.log(JSON.stringify({ status: "PASS", mode: "isolated-demo", browser: await browser.version(), viewport: "390x844 + 780x380-tall", tallGeometry, card: await card.first().innerText(), screenshot: `${OUT}/m3-calendar-mobile.png` }, null, 2));
   } finally { await browser.close(); }
 } catch (error) {
   console.error(error);
