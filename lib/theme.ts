@@ -6,25 +6,25 @@ export const THEME_PRESETS = [
     id: "sage",
     label: "鼠尾草",
     description: "清新柔和的綠色",
-    swatches: ["#225c4b", "#e7efe9", "#a93232"],
+    preview: { canvas: "#f3f6f2", primary: "#225c4b", secondary: "#e7efe9" },
   },
   {
     id: "ocean",
     label: "海洋",
     description: "清爽明亮的藍色",
-    swatches: ["#205d80", "#dcebf3", "#a93232"],
+    preview: { canvas: "#eef5fa", primary: "#205d80", secondary: "#dcebf3" },
   },
   {
     id: "plum",
     label: "梅紫",
     description: "柔和沉穩的紫色",
-    swatches: ["#734464", "#f0e2ec", "#a83232"],
+    preview: { canvas: "#fbf5f8", primary: "#734464", secondary: "#f0e2ec" },
   },
   {
     id: "night",
     label: "夜幕",
     description: "適合低光環境的深色",
-    swatches: ["#5fb89c", "#24332c", "#ff9a9a"],
+    preview: { canvas: "#141c18", primary: "#5fb89c", secondary: "#2e4137" },
   },
 ] as const;
 

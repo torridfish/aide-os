@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Icon } from "@/components/icons";
 import {
   applyTheme,
   DEFAULT_THEME_ID,
@@ -71,6 +72,7 @@ export function ThemeSettings() {
   }
 
   function resetTheme() {
+    if (theme === DEFAULT_THEME_ID) return;
     applyTheme(DEFAULT_THEME_ID);
     setTheme(DEFAULT_THEME_ID);
     try {
@@ -89,11 +91,11 @@ export function ThemeSettings() {
         aria-expanded={open}
         aria-controls={PANEL_ID}
         onClick={toggleSettings}
-        className="grid size-11 place-items-center rounded-xl border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="grid size-11 place-items-center rounded-xl border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:border-border aria-expanded:bg-card aria-expanded:text-primary aria-expanded:shadow-xs"
       >
         <span
           aria-hidden="true"
-          className="size-5 rounded-full border border-border"
+          className="size-5 rounded-full border border-[var(--control-border)]"
           style={{ background: "linear-gradient(135deg, var(--primary) 0 50%, var(--secondary) 50% 100%)" }}
         />
       </button>
@@ -104,9 +106,21 @@ export function ThemeSettings() {
         hidden={!open}
         className="theme-settings-panel rounded-2xl border border-border bg-[var(--surface-elevated)] p-4 text-foreground shadow-[0_20px_48px_var(--panel-shadow)]"
       >
-        <div className="mb-3">
-          <h2 className="text-sm font-semibold">色彩主題</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">套用於舞台、控制項與卡片</p>
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold">色彩主題</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">套用於舞台、控制項與卡片</p>
+          </div>
+          <button
+            type="button"
+            aria-label="重設為預設主題"
+            title="重設為預設主題"
+            aria-disabled={theme === DEFAULT_THEME_ID}
+            onClick={resetTheme}
+            className="grid size-8 shrink-0 place-items-center rounded-lg border border-[var(--control-border)] text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-not-allowed aria-disabled:border-border aria-disabled:text-muted-foreground/55 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground/55"
+          >
+            <Icon name="reset" className="size-5" />
+          </button>
         </div>
         <div role="group" aria-label="選擇色彩主題" className="grid grid-cols-2 gap-2">
           {THEME_PRESETS.map((preset) => (
@@ -117,29 +131,17 @@ export function ThemeSettings() {
               aria-label={`${preset.label}主題`}
               aria-pressed={theme === preset.id}
               onClick={() => chooseTheme(preset.id)}
-              className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-2.5 py-2 text-left text-sm font-medium text-card-foreground transition hover:border-primary/60 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
+              className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl border border-[var(--control-border)] bg-card px-2.5 py-2 text-left text-sm font-medium text-card-foreground hover:border-primary hover:ring-1 hover:ring-inset hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-primary aria-pressed:bg-secondary aria-pressed:font-semibold aria-pressed:text-secondary-foreground"
             >
-              <span className="flex shrink-0 -space-x-1" aria-hidden="true">
-                {preset.swatches.map((color, index) => (
-                  <span
-                    key={`${preset.id}-${color}`}
-                    className="size-4 rounded-full border border-card"
-                    style={{ backgroundColor: color, zIndex: preset.swatches.length - index }}
-                  />
-                ))}
-              </span>
-              <span>{preset.label}</span>
+              <span
+                aria-hidden="true"
+                className="size-5 shrink-0 rounded-full border border-[var(--control-border)]"
+                style={{ background: `linear-gradient(135deg, ${preset.preview.primary} 0 50%, ${preset.preview.secondary} 50% 100%)` }}
+              />
+              <span className="min-w-0 flex-1 whitespace-nowrap">{preset.label}</span>
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={resetTheme}
-          disabled={theme === DEFAULT_THEME_ID}
-          className="mt-3 min-h-10 w-full rounded-lg border border-border px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          重設為預設主題
-        </button>
       </section>
     </div>
   );

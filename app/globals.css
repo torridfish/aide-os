@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
 
 @theme inline {
   --font-sans: var(--font-sans-latin), var(--font-sans-tc), "Noto Sans CJK TC", system-ui, -apple-system, sans-serif;
@@ -17,6 +17,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-control-border: var(--control-border);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -41,8 +43,10 @@
   --muted-foreground: #4c5e54;
   --accent: #dce6df;
   --accent-foreground: #1c2b25;
-  --destructive: #b43d39;
+  --destructive: #c2413b;
+  --destructive-foreground: #ffffff;
   --border: #d5dfd7;
+  --control-border: #62736a;
   --input: #cad6cd;
   --ring: #28705b;
 
@@ -51,10 +55,10 @@
   --surface-skeleton: #c9d6cd;
   --error-bg: #fdf5f4;
   --error-border: #e7c6c3;
-  --error-ink: #8f2d2a;
+  --error-ink: #9a302c;
   --status-waiting: #85510b;
-  --price-up: #a93232;
-  --price-down: #116b36;
+  --price-up: #c2413b;
+  --price-down: #16611a;
   --stage-glow-strong: rgba(208, 226, 214, 0.5);
   --stage-glow: rgba(208, 226, 214, 0.14);
   --primary-shadow: rgba(34, 92, 75, 0.24);
@@ -78,8 +82,10 @@
   --muted-foreground: #435a6b;
   --accent: #d7e6f0;
   --accent-foreground: #1b2b38;
-  --destructive: #b43d39;
+  --destructive: #c2413b;
+  --destructive-foreground: #ffffff;
   --border: #cfdee8;
+  --control-border: #586d7b;
   --input: #bfd1de;
   --ring: #266d91;
   --surface-canvas: #eef5fa;
@@ -87,10 +93,10 @@
   --surface-skeleton: #bfd3e0;
   --error-bg: #fff3f2;
   --error-border: #e9c4c0;
-  --error-ink: #8a2c2a;
+  --error-ink: #9a302c;
   --status-waiting: #805000;
-  --price-up: #a93232;
-  --price-down: #116b36;
+  --price-up: #c2413b;
+  --price-down: #16611a;
   --stage-glow-strong: rgba(190, 219, 237, 0.56);
   --stage-glow: rgba(190, 219, 237, 0.16);
   --primary-shadow: rgba(32, 93, 128, 0.23);
@@ -114,8 +120,10 @@
   --muted-foreground: #664e60;
   --accent: #eadce7;
   --accent-foreground: #34202f;
-  --destructive: #a93745;
+  --destructive: #c2413b;
+  --destructive-foreground: #ffffff;
   --border: #e5d7e1;
+  --control-border: #71606c;
   --input: #d7c4d2;
   --ring: #845476;
   --surface-canvas: #fbf5f8;
@@ -123,10 +131,10 @@
   --surface-skeleton: #ddcbd8;
   --error-bg: #fff1f0;
   --error-border: #e8c1c4;
-  --error-ink: #842b37;
+  --error-ink: #9a302c;
   --status-waiting: #87550d;
-  --price-up: #a83232;
-  --price-down: #14633a;
+  --price-up: #c2413b;
+  --price-down: #16611a;
   --stage-glow-strong: rgba(236, 212, 229, 0.54);
   --stage-glow: rgba(236, 212, 229, 0.16);
   --primary-shadow: rgba(115, 68, 100, 0.22);
@@ -145,14 +153,16 @@
   --card-foreground: #eef3ef;
   --primary: #5fb89c;
   --primary-foreground: #0f211a;
-  --secondary: #24332c;
+  --secondary: #2e4137;
   --secondary-foreground: #d8e8df;
   --muted: #24332c;
   --muted-foreground: #b7c8be;
   --accent: #2c3d35;
   --accent-foreground: #eef3ef;
   --destructive: #e06a65;
+  --destructive-foreground: #201311;
   --border: rgba(255, 255, 255, 0.14);
+  --control-border: #72867a;
   --input: rgba(255, 255, 255, 0.2);
   --ring: #73cfad;
   --surface-canvas: #141c18;
@@ -162,8 +172,8 @@
   --error-border: #69413e;
   --error-ink: #ffc0ba;
   --status-waiting: #e6bd77;
-  --price-up: #ff9a9a;
-  --price-down: #7de1a2;
+  --price-up: #dc7066;
+  --price-down: #7fbc65;
   --stage-glow-strong: rgba(49, 108, 87, 0.24);
   --stage-glow: rgba(49, 108, 87, 0.08);
   --primary-shadow: rgba(95, 184, 156, 0.22);
@@ -234,7 +244,7 @@
     position: fixed;
     z-index: 50;
     top: calc(4rem + env(safe-area-inset-top));
-    left: var(--stage-side);
+    right: var(--stage-side);
     width: min(17rem, calc(100dvw - var(--stage-side) - var(--stage-side)));
     max-height: min(20rem, calc(100dvh - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
     overflow-y: auto;
