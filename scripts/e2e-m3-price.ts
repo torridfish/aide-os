@@ -135,14 +135,15 @@ try {
     assert.equal(await stage.getByText("摘要", { exact: true }).count(), 0);
     const retry = card.getByRole("button", { name: "再試一次" });
     await retry.waitFor();
-    await page.getByRole("button", { name: "開啟紀錄" }).click();
-    const history = page.locator("dialog[open]");
+    await page.getByRole("button", { name: "對話紀錄", exact: true }).click();
+    const history = page.locator("#conversation-history");
     assert.equal(await history.getByRole("textbox").count(), 0);
-    await history.getByText("成交價已顯示於上方。").waitFor();
-    assert.equal(await history.getByText("成交價已顯示於上方。").count(), 1);
-    assert.equal(await history.getByLabel("成交價").count(), 2);
+    // The live conversation stays on the stage; the panel lists only past ones.
+    await history.getByText("還沒有過去的對話").waitFor();
+    assert.equal(await history.getByLabel("成交價").count(), 0);
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
-    await page.getByRole("button", { name: "關閉紀錄" }).click();
+    await history.getByRole("button", { name: "關閉對話紀錄" }).click();
+    await history.waitFor({ state: "detached" });
     const retryRequest = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("/api/chat"));
     await retry.click();
     assert.equal((await retryRequest).postDataJSON().messages.at(-1).parts[0].text, "0050 成交價多少？");
