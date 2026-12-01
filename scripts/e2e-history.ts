@@ -199,6 +199,8 @@ async function main() {
       const stamp = await items.nth(index).locator("time").getAttribute("datetime");
       assert.ok(stamp && !Number.isNaN(Date.parse(stamp)), "the time is machine readable");
     }
+    // Cards render inside a transcript, not only on the stage.
+    await items.nth(1).getByText("攜帶清單").first().waitFor();
     await page.screenshot({ path: `${OUT}/history-transcript.png` });
     assert.equal(
       await page.evaluate(() => document.activeElement?.getAttribute("aria-label")),
