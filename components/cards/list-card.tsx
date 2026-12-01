@@ -40,7 +40,7 @@ export function ListCard({ props }: { props: ListProps }) {
                       "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-[1.5px] transition-colors",
                       done
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card",
+                        : "border-[var(--control-border)] bg-card",
                     )}
                   >
                     {done && <Icon name="check" className="size-3.5 stroke-[2.5]" />}

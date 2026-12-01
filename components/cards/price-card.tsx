@@ -96,7 +96,7 @@ export function PriceCard({ state, output, onRetry }: { state: string; output?: 
       <Card data-card="price" aria-busy className="w-full max-w-md" aria-label="成交價">
         <CardHeader>
           <p className="eyebrow flex items-center gap-1.5">
-            <Icon name="trending" className="size-4 text-primary" />
+            <Icon name="chart" className="size-4 text-muted-foreground" />
             <span role="status">正在查詢成交價…</span>
           </p>
           <Skeleton className="h-6 w-28" />
@@ -128,7 +128,7 @@ export function PriceCard({ state, output, onRetry }: { state: string; output?: 
     <Card data-card="price" className="w-full max-w-md" aria-label="成交價">
       <CardHeader>
         <p className="eyebrow flex items-center gap-1.5">
-          <Icon name="trending" className="size-4 text-primary" />
+          <Icon name="chart" className="size-4 text-muted-foreground" />
           <span>股價 · {data.symbol}</span>
         </p>
         <CardTitle className="text-xl">{data.name}</CardTitle>
@@ -151,6 +151,7 @@ export function PriceCard({ state, output, onRetry }: { state: string; output?: 
             change > 0 ? "text-[var(--price-up)]" : change < 0 ? "text-[var(--price-down)]" : "text-muted-foreground",
           )}>
             <span className="sr-only">較前一交易日收盤價：</span>
+            <span aria-hidden="true">{change > 0 ? "▲" : change < 0 ? "▼" : "−"}</span>{" "}
             {change === 0 ? "持平" : change > 0 ? "上漲" : "下跌"}{" "}
             {changeFormat.format(change)} ({percentFormat.format(changePercent)})
           </p>
