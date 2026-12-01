@@ -25,11 +25,22 @@ The browser sends chat requests to a Next.js route. The route forwards each requ
 
 ## Features
 
-- Voice conversation with streaming replies and a conversation history panel.
+- Voice conversation with streaming replies.
+- Saved conversations. The history control in the top-right corner lists earlier conversations, shows one as a transcript, and continues it when you resume it.
 - Markdown replies and typed cards for weather, lists, recipes, explanations, and illustrative candlestick charts.
 - Read-only live tools for TWSE prices and Google Calendar through Hermes.
 - An optional Outline checklist reader through a local Magpie MCP hub. The task card currently runs on the `/tasks-preview` test page.
 - Responsive stage layout for phone portrait and landscape screens.
+
+## Saved conversations
+
+The history control in the top-right corner lists conversations other than the current one. The current conversation stays on the stage.
+
+- Selecting a conversation shows its messages in order, with the speaker and the time of each message.
+- The arrow control continues the selected conversation, so the next voice question carries its earlier messages. Starting a new conversation keeps the one you leave in the list.
+- While the panel is open the microphone is hidden: browsing history and talking to the assistant do not happen at the same time. Closing the panel brings the microphone back.
+- Conversations are saved in the browser with `localStorage`, on this device only. They survive reloads and new conversations. The app sends nothing extra to the server, and no account is needed.
+- The store keeps the active conversation and the 24 most recent past ones. Clearing site data deletes them.
 
 ## Card format and safety
 
@@ -119,6 +130,7 @@ npm run test:parser
 npm run test:m2
 npm run test:stage
 npm run test:m3
+npm run test:history
 npm run build
 ```
 
@@ -133,6 +145,7 @@ npm run e2e:m1
 npm run e2e:m3:price
 npm run e2e:m3:calendar
 npm run e2e:m3:tasks
+npm run e2e:history
 ```
 
 Stop `npm run dev` before you run the E2E scripts. Each script starts local servers and uses the shared `.next` directory, so run the scripts sequentially. The price, calendar, and tasks scripts set demo mode. Unset `AIDE_OS_LIVE_MODE` in your shell and remove it from `.env.local` before you run `e2e:m1`, or the test can enable live tools. The scripts need no secrets. These tests mock browser speech. Test microphone and speaker behavior on a real device before release.
@@ -147,6 +160,8 @@ See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the workflow.
 
 - `app/api/chat/route.ts`: server-side model proxy and tool setup.
 - `app/page.tsx`: main voice stage.
+- `components/history-panel.tsx`: history list, transcript view, and resume action.
+- `lib/history/store.ts`: saved-conversation storage and validation.
 - `components/cards/registry.tsx`: card component registry.
 - `lib/cards/schemas.ts`: card data schemas and model prompt examples.
 - `lib/aide-os/split-blocks.ts`: streaming Markdown and card parser.
