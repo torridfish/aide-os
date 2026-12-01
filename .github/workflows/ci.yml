@@ -53,6 +53,9 @@ jobs:
       - name: Unit tests (M3 tools)
         run: npm run test:m3
 
+      - name: Unit tests (saved conversations)
+        run: npm run test:history
+
       - name: Production build
         run: npm run build
 
@@ -83,6 +86,9 @@ jobs:
 
       - name: E2E M3 tasks (mock upstream, Chromium)
         run: npm run e2e:m3:tasks
+
+      - name: E2E history (saved conversations, Chromium)
+        run: npm run e2e:history
 
       - name: Upload the E2E logs and screenshots
         if: ${{ !cancelled() }}
