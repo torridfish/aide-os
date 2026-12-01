@@ -11,6 +11,8 @@ The images below show the current interface. An updated interactive preview will
 <details>
 <summary>View screenshots</summary>
 
+![Saved conversations](docs/assets/history/history-list.png)
+
 ![Landscape idle screen](docs/assets/voice-only-stage/idle.png)
 
 ![Portrait idle screen](docs/assets/voice-only-stage/portrait-idle.png)
