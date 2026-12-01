@@ -2,6 +2,7 @@ import type { SVGProps } from "react";
 
 export type IconName =
   | "alert"
+  | "back"
   | "brand"
   | "calendar"
   | "chart"
@@ -13,6 +14,8 @@ export type IconName =
   | "list"
   | "mic-off"
   | "microphone"
+  | "plus"
+  | "resume"
   | "stop"
   | "voice-waiting"
   | "voice-wave"
@@ -41,6 +44,7 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
         <path d="M12 16h.01" />
       </>
     ),
+    back: <path d="M14.5 5.5 8 12l6.5 6.5" />,
     brand: (
       <>
         <path d="M6.5 18.5 12 5.5l5.5 13" />
@@ -81,6 +85,13 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
       </>
     ),
     microphone,
+    plus: <path d="M12 5.5v13M5.5 12h13" />,
+    resume: (
+      <>
+        <path d="M4.5 12h13" />
+        <path d="m12.5 6.5 6 5.5-6 5.5" />
+      </>
+    ),
     stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
     reset: (
       <>
