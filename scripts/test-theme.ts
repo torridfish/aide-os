@@ -69,24 +69,35 @@ const contrastPairs = [
   ["--muted-foreground", "--card"],
   ["--muted-foreground", "--surface-elevated"],
   ["--primary-foreground", "--primary"],
+  ["--destructive-foreground", "--destructive"],
   ["--secondary-foreground", "--secondary"],
+  ["--primary", "--secondary"],
   ["--accent-foreground", "--accent"],
   ["--error-ink", "--error-bg"],
+  ["--error-ink", "--card"],
   ["--status-waiting", "--background"],
   ["--status-waiting", "--card"],
+  ["--control-border", "--card"],
+  ["--control-border", "--surface-elevated"],
   ["--price-up", "--card"],
   ["--price-down", "--card"],
 ] as const;
 for (const preset of THEME_PRESETS) {
   const block = new RegExp(`:root\\[data-theme="${preset.id}"\\]\\s*\\{([^}]+)\\}`).exec(css)?.[1] ?? "";
   const variables = { ...rootVariables, ...Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*(#[\da-f]{6})\s*;/gi)].map(([, name, value]) => [name, value])) };
+  assert.equal(preset.preview.canvas, variables["--surface-canvas"], `${preset.id} preview canvas matches its surface token`);
+  assert.equal(preset.preview.primary, variables["--primary"], `${preset.id} preview accent matches its primary token`);
+  assert.equal(preset.preview.secondary, variables["--secondary"], `${preset.id} preview secondary matches its secondary token`);
   for (const [foregroundName, backgroundName] of contrastPairs) {
     const foreground = variables[foregroundName];
     const background = variables[backgroundName];
     assert.ok(foreground && background, `${preset.id} defines ${foregroundName} and ${backgroundName}`);
     const ratio = contrastRatio(foreground, background);
-    assert.ok(ratio >= 4.5, `${preset.id} ${foregroundName} on ${backgroundName} contrast is ${ratio.toFixed(2)}:1`);
+    const minimum = foregroundName === "--control-border" ? 3 : 4.5;
+    assert.ok(ratio >= minimum, `${preset.id} ${foregroundName} on ${backgroundName} contrast is ${ratio.toFixed(2)}:1, expected at least ${minimum}:1`);
   }
+  const priceDirectionContrast = contrastRatio(variables["--price-up"], variables["--price-down"]);
+  assert.ok(priceDirectionContrast >= 1.4, `${preset.id} price direction colors need a luminance difference for grayscale, got ${priceDirectionContrast.toFixed(2)}:1`);
 }
 
 console.log("✅ theme preset and WCAG AA contrast tests passed");
