@@ -97,7 +97,10 @@ try {
     });
     await card.getByText("TWD / 股").waitFor();
     await card.getByText("股價 · 2330").waitFor();
-    await card.getByText("上漲 +2.45 (+2.02%)").waitFor();
+    const rising = card.getByText("上漲 +2.45 (+2.02%)");
+    await rising.waitFor();
+    assert.equal(await rising.locator("span[aria-hidden='true']").innerText(), "▲");
+    assert.equal(await rising.evaluate((el) => getComputedStyle(el).color), "rgb(194, 65, 59)");
     const updated = card.locator("time");
     await card.getByText("3 分鐘前", { exact: true }).waitFor();
     assert.equal(await updated.getAttribute("datetime"), "2025-01-02T13:30:00+08:00");
@@ -152,8 +155,8 @@ try {
       await route.fulfill({ response, body: stream.replace('"previousClose":121', `"previousClose":${previousClose}`) });
     });
     for (const sample of [
-      { close: 125, label: "下跌 -1.55 (-1.24%)", color: "rgb(17, 107, 54)", time: "3 分鐘前" },
-      { close: 123.45, label: "持平 0.00 (0.00%)", color: "rgb(76, 94, 84)", time: "2025年1月2日 下午1:30" },
+      { close: 125, label: "下跌 -1.55 (-1.24%)", direction: "▼", color: "rgb(22, 97, 26)", time: "3 分鐘前" },
+      { close: 123.45, label: "持平 0.00 (0.00%)", direction: "−", color: "rgb(76, 94, 84)", time: "2025年1月2日 下午1:30" },
     ]) {
       previousClose = sample.close;
       if (sample.close === 123.45) await page.clock.setFixedTime(new Date("2025-01-10T13:33:00+08:00"));
@@ -162,6 +165,7 @@ try {
       const change = card.getByText(sample.label);
       await change.waitFor();
       await card.getByText(sample.time, { exact: true }).waitFor();
+      assert.equal(await change.locator("span[aria-hidden='true']").innerText(), sample.direction);
       assert.equal(await change.evaluate((el) => getComputedStyle(el).color), sample.color);
       await page.locator('[data-stage-status="idle"]').waitFor();
     }

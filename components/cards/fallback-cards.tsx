@@ -52,7 +52,7 @@ export function UnknownCard({ name, data }: { name: string; data: unknown }) {
 export function InvalidJsonCard({ name, raw, error }: { name: string; raw: string; error: string }) {
   return (
     <Shell name={name} kind="invalid-json" badge="invalid JSON" variant="destructive">
-      <p className="text-destructive text-xs">{error}</p>
+      <p className="text-[var(--error-ink)] text-xs">{error}</p>
       <Raw>{raw}</Raw>
     </Shell>
   );
@@ -62,7 +62,7 @@ export function InvalidJsonCard({ name, raw, error }: { name: string; raw: strin
 export function InvalidPropsCard({ name, data, issues }: { name: string; data: unknown; issues: string[] }) {
   return (
     <Shell name={name} kind="invalid-props" badge="invalid props" variant="destructive">
-      <ul className="text-destructive list-disc pl-4 text-xs">
+      <ul className="text-[var(--error-ink)] list-disc pl-4 text-xs">
         {issues.slice(0, 6).map((issue, i) => (
           <li key={i}>{issue}</li>
         ))}
@@ -85,7 +85,7 @@ export function UnterminatedCard({ name, raw }: { name: string; raw: string }) {
 export function CrashedCard({ name, error }: { name: string; error: string }) {
   return (
     <Shell name={name} kind="crashed" badge="render error" variant="destructive">
-      <p className="text-destructive text-xs">{error}</p>
+      <p className="text-[var(--error-ink)] text-xs">{error}</p>
     </Shell>
   );
 }

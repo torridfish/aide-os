@@ -4,7 +4,9 @@ export type IconName =
   | "alert"
   | "brand"
   | "calendar"
+  | "chart"
   | "check"
+  | "reset"
   | "close"
   | "droplet"
   | "history"
@@ -12,7 +14,6 @@ export type IconName =
   | "mic-off"
   | "microphone"
   | "stop"
-  | "trending"
   | "voice-waiting"
   | "voice-wave"
   | "weather-cloudy"
@@ -52,6 +53,12 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
         <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
       </>
     ),
+    chart: (
+      <>
+        <path d="M4 20V11M9.3 20V5M14.7 20v-7M20 20V8" />
+        <path d="M2.5 20h19" />
+      </>
+    ),
     check: <path d="m5.5 12.5 4 4 9-9" />,
     close: <path d="m6 6 12 12M18 6 6 18" />,
     droplet: <path d="M12 3.5c3.5 4.3 5.5 7.4 5.5 10.2a5.5 5.5 0 1 1-11 0c0-2.8 2-5.9 5.5-10.2Z" />,
@@ -75,10 +82,10 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
     ),
     microphone,
     stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
-    trending: (
+    reset: (
       <>
-        <path d="M3.5 16.5 9.5 10.5 13.5 14.5 20.5 7.5" />
-        <path d="M15.5 7.5h5v5" />
+        <path d="M4 9h10.5a5 5 0 0 1 0 10H10" />
+        <path d="m8 5-4 4 4 4" />
       </>
     ),
     "voice-waiting": (
