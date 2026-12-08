@@ -32,12 +32,14 @@ Check `evidence` out in its own worktree, commit the media there, and push befor
 ```sh
 git fetch origin evidence
 git worktree add ../aide-os-evidence evidence
+mkdir -p ../aide-os-evidence/docs/assets/<topic>-pr<N>
+cp <screenshots-and-recording> ../aide-os-evidence/docs/assets/<topic>-pr<N>/
 git -C ../aide-os-evidence add docs/assets/<topic>-pr<N>
 git -C ../aide-os-evidence commit -m "docs(evidence): add <topic> PR <N>"
 git -C ../aide-os-evidence push origin evidence
 ```
 
-Give each PR its own directory under `docs/assets/`, for example `docs/assets/voice-stage-pr2/`, and never overwrite an existing file. A blob URL that names a branch always serves the branch tip, so overwriting a file would silently change the evidence shown in an older PR. If a push is rejected because another PR pushed first, rebase on `origin/evidence` and push again. Pushes to `evidence` are scanned by `.github/workflows/secret-scan.yml` on that branch; keep that file when you reorganize media.
+Give each PR its own directory under `docs/assets/`, for example `docs/assets/voice-stage-pr2/`, and never overwrite an existing file. A blob URL that names a branch always serves the branch tip, so overwriting a file would silently change the evidence shown in an older PR. If a push is rejected because another PR pushed first, rebase on `origin/evidence` and push again: `git -C ../aide-os-evidence pull --rebase origin evidence && git -C ../aide-os-evidence push origin evidence`. Pushes to `evidence` are scanned by `.github/workflows/secret-scan.yml` on that branch; keep that file when you reorganize media.
 
 Embed media with GitHub blob URLs that point at `evidence`, in image syntax. The example below is an existing path on `evidence`; do not reuse its directory for a new PR: `![Idle](https://github.com/torridfish/aide-os/blob/evidence/docs/assets/voice-stage/idle.png)`. A URL tied to a feature branch breaks when that branch is deleted; a URL tied to `evidence` stays valid. Do not use repo-relative paths in a PR body: GitHub resolves them against the base branch, so the media 404s until the PR merges. The repository is public, so these URLs render inline. GitHub does not play repository MP4 files inline, so keep an MP4 as a plain link and provide the interactive recording as a GIF in image syntax. Capture the evidence from the real app, never mock up or fabricate screenshots. The independent Claude Code reviewer checks the same PR evidence before returning its verdict.
 
