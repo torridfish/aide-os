@@ -25,7 +25,23 @@ The PR body must carry the real browser evidence for the change, so a reviewer c
 - Screenshots of each user-visible state (idle, listening, speaking, error, and each card).
 - A short screen recording (GIF or MP4, kept under a few MB) of the interactive acceptance steps, recorded from an actual browser session.
 
-Embed PR media with GitHub blob URLs pointing at the head branch, in image syntax, for example `![Idle](https://github.com/torridfish/aide-os/blob/voice-stage/docs/assets/voice-stage/idle.png)`. Do not use repo-relative paths in a PR body: GitHub resolves them against the base branch, so the media 404s until the PR merges. While the repository is private, GitHub's anonymous image proxy cannot fetch these URLs, so the media renders as links only; it renders inline once the repository becomes public, which is the accepted tradeoff. GitHub does not play repository MP4 files inline, so keep an MP4 as a plain link and provide the interactive recording as a GIF in image syntax. Capture the evidence from the real app, never mock up or fabricate screenshots. The independent Claude Code reviewer checks the same PR evidence before returning its verdict.
+Store PR acceptance media on the `evidence` branch. Images that `README.md` embeds stay on `main`; everything else stays off it.
+
+Check `evidence` out in its own worktree, commit the media there, and push before you open the PR:
+
+```sh
+git fetch origin evidence
+git worktree add ../aide-os-evidence evidence
+mkdir -p ../aide-os-evidence/docs/assets/<topic>-pr<N>
+cp <screenshots-and-recording> ../aide-os-evidence/docs/assets/<topic>-pr<N>/
+git -C ../aide-os-evidence add docs/assets/<topic>-pr<N>
+git -C ../aide-os-evidence commit -m "docs(evidence): add <topic> PR <N>"
+git -C ../aide-os-evidence push origin evidence
+```
+
+Give each PR its own directory under `docs/assets/`, for example `docs/assets/voice-stage-pr2/`, and never overwrite an existing file. A blob URL that names a branch always serves the branch tip, so overwriting a file would silently change the evidence shown in an older PR. If a push is rejected because another PR pushed first, rebase on `origin/evidence` and push again: `git -C ../aide-os-evidence pull --rebase origin evidence && git -C ../aide-os-evidence push origin evidence`. Pushes to `evidence` are scanned by `.github/workflows/secret-scan.yml` on that branch; keep that file when you reorganize media.
+
+Embed media with GitHub blob URLs that point at `evidence`, in image syntax. The example below is an existing path on `evidence`; do not reuse its directory for a new PR: `![Idle](https://github.com/torridfish/aide-os/blob/evidence/docs/assets/voice-stage/idle.png)`. A URL tied to a feature branch breaks when that branch is deleted; a URL tied to `evidence` stays valid. Do not use repo-relative paths in a PR body: GitHub resolves them against the base branch, so the media 404s until the PR merges. The repository is public, so these URLs render inline. GitHub does not play repository MP4 files inline, so keep an MP4 as a plain link and provide the interactive recording as a GIF in image syntax. Capture the evidence from the real app, never mock up or fabricate screenshots. The independent Claude Code reviewer checks the same PR evidence before returning its verdict.
 
 ## Commit messages
 
