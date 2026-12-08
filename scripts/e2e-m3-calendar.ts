@@ -78,34 +78,31 @@ try {
     await page.locator('[data-stage-status="idle"]').waitFor();
     await page.screenshot({ path: `${OUT}/m3-calendar-mobile.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await page.getByRole("button", { name: "開啟紀錄" }).click();
-    const history = page.getByRole("dialog", { name: "對話紀錄" });
-    const historyTrigger = page.getByRole("button", { name: "關閉紀錄" });
+    const openHistory = page.getByRole("button", { name: "對話紀錄", exact: true });
+    const history = page.locator("#conversation-history");
+    await openHistory.click();
+    await history.waitFor();
     const panelBounds = await history.boundingBox();
-    const triggerBounds = await historyTrigger.boundingBox();
+    const triggerBounds = await openHistory.boundingBox();
     assert.ok(panelBounds && triggerBounds);
     assert.ok(Math.abs(panelBounds.x + panelBounds.width - triggerBounds.x - triggerBounds.width) <= 1);
     assert.ok(panelBounds.y >= triggerBounds.y + triggerBounds.height);
-    assert.equal(await history.getByLabel("行事曆").count(), 2);
+    // The panel lists past conversations only; the live one stays on the stage.
+    await history.getByText("還沒有過去的對話").waitFor();
+    assert.equal(await history.getByLabel("行事曆").count(), 0);
     assert.equal(await page.getByText("價格是 999，這是即時報價。").count(), 0);
+    // Browsing hides the microphone instead of dodging it.
+    assert.equal(await page.getByRole("button", { name: /^開始語音|^聆聽中/ }).count(), 0);
     await page.keyboard.press("Escape");
-    await history.waitFor({ state: "hidden" });
-    const openHistory = page.getByRole("button", { name: "開啟紀錄" });
+    await history.waitFor({ state: "detached" });
     assert.equal(await openHistory.evaluate((el) => el === document.activeElement), true);
+    // Closing brings the microphone back, and the close control works too.
+    const micButton = page.getByRole("button", { name: "開始語音" });
+    await micButton.waitFor();
     await openHistory.click();
-    await historyTrigger.focus();
-    await page.keyboard.press("Escape");
-    await history.waitFor({ state: "hidden" });
-    await openHistory.click();
-    await page.getByRole("button", { name: "開始語音" }).press("Enter");
-    await history.waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "聆聽中，停止語音" }).click();
-    await openHistory.click();
-    await page.getByRole("button", { name: "開始語音" }).click();
-    await history.waitFor({ state: "hidden" });
-    const tapping = page.getByRole("button", { name: "聆聽中，停止語音" });
-    await tapping.waitFor();
-    await tapping.click();
+    await page.getByRole("button", { name: "關閉對話紀錄" }).click();
+    await history.waitFor({ state: "detached" });
+    assert.equal(await micButton.count(), 1);
 
     // Verify a compact landscape card shows the first two events and the remaining count.
     await page.setViewportSize({ width: 780, height: 380 });
@@ -200,9 +197,15 @@ try {
         assert.ok(textEnd.y + textEnd.height < micBounds.y, "the microphone must leave the last list item visible");
       }
     }
-    await page.getByRole("button", { name: "開啟紀錄" }).click();
-    await history.getByText("確認第 16 項", { exact: true }).waitFor();
-    await history.getByRole("button", { name: "關閉對話" }).click();
+    // The long conversation opens as a saved transcript once it is left.
+    await openHistory.click();
+    await history.getByRole("button", { name: "開始新的對話" }).click();
+    await history.waitFor({ state: "detached" });
+    await openHistory.click();
+    await history.getByRole("listitem").first().getByRole("button").click();
+    await history.getByRole("list", { name: "訊息" }).getByText("確認第 16 項", { exact: true }).waitFor();
+    await history.getByRole("button", { name: "繼續這段對話" }).click();
+    await history.waitFor({ state: "detached" });
     await page.unroute("**/api/chat");
     await askByVoice(page, "如何列出隱藏檔案？");
     await stopAfterVoiceReply(page);

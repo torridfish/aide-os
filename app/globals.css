@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
+/* Phone landscape and other short viewports: vertical chrome has to give way. */
+@custom-variant short-landscape (@media (orientation: landscape) and (max-height: 500px));
 
 @theme inline {
   --font-sans: var(--font-sans-latin), var(--font-sans-tc), "Noto Sans CJK TC", system-ui, -apple-system, sans-serif;
@@ -303,9 +305,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .panel-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
   .panel-dialog {
     width: min(26rem, calc(100dvw - var(--stage-side) - var(--stage-side)));
-    max-height: min(72dvh, calc(100dvh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    /* Browsing history replaces the stage, so the panel may use the whole height. */
+    max-height: calc(100dvh - 4rem - env(safe-area-inset-top) - 0.75rem);
   }
 
   @media (orientation: landscape) and (min-width: 640px) {
@@ -328,6 +336,12 @@
 
     .stage-header {
       min-height: calc(3.25rem + env(safe-area-inset-top));
+    }
+
+    .panel-dialog {
+      /* A short screen needs the width back: fewer wrapped lines fit the height. */
+      width: min(40rem, calc(100dvw - var(--stage-side) - var(--stage-side)));
+      max-height: calc(100dvh - 3.25rem - env(safe-area-inset-top) - 0.75rem);
     }
   }
 
